@@ -1,0 +1,35 @@
+{
+  "name": "server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon --watch src src/index.js",
+    "start": "node src/index.js",
+    "seed": "node scripts/with-env.js npx prisma db push --skip-generate && node prisma/seed.js",
+    "reset": "node scripts/with-env.js npx prisma db push --skip-generate && node prisma/seed.js",
+    "postinstall": "node scripts/with-env.js npx prisma generate",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^6.19.3",
+    "supertest": "^7.3.2",
+    "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dayjs": "^1.11.23",
+    "express": "^4.22.3",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "multer": "^1.4.4",
+    "nanoid": "^5.1.16",
+    "socket.io": "^4.8.4",
+    "zod": "^3.25.76"
+  }
+}

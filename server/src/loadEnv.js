@@ -1,0 +1,17 @@
+// Loads server/.env if present (Node >= 20.6 has process.loadEnvFile) and applies dev defaults.
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const envFile = path.join(root, '.env');
+if (existsSync(envFile) && typeof process.loadEnvFile === 'function') process.loadEnvFile(envFile);
+
+const defaults = {
+  PORT: '4000',
+  CLIENT_URL: 'http://localhost:5173',
+  JWT_SECRET: 'saroy-dev-only-secret-change-in-production-2026',
+  DATABASE_URL: 'file:./dev.db',
+  SIMULATION_MODE: 'true',
+};
+for (const [k, v] of Object.entries(defaults)) if (!process.env[k]) process.env[k] = v;
