@@ -37,19 +37,19 @@ function NewOrderActions({ order, waiters, onEdit, onCancel }) {
   };
   return (
     <>
-      <AssignWaiterSelect waiters={waiters} value={waiterId} onChange={setWaiterId} compact />
       <div className="flex gap-2">
-        <Button className="flex-1" icon={ChefHat} disabled={!waiterId} loading={isLoading} onClick={go}>Oshxonaga yuborish</Button>
+        <div className="min-w-0 flex-1"><AssignWaiterSelect waiters={waiters} value={waiterId} onChange={setWaiterId} compact /></div>
         <div className="relative">
-          <Button variant="dark" aria-label="Boshqa amallar" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><MoreHorizontal className="h-5 w-5" /></Button>
+          <Button variant="dark" className="h-10 px-3" aria-label="Boshqa amallar" aria-expanded={menu} onClick={() => setMenu((v) => !v)}><MoreHorizontal className="h-5 w-5" /></Button>
           {menu && (
-            <div className="absolute bottom-full right-0 z-20 mb-1 w-44 overflow-hidden rounded-ctl border border-saroy-line bg-saroy-coal py-1 shadow-card" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-ctl border border-saroy-line bg-saroy-coal py-1 shadow-card" onMouseLeave={() => setMenu(false)}>
               <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-white/5" onClick={() => { setMenu(false); onEdit(order); }}><Pencil className="h-4 w-4" />Tahrirlash</button>
               <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-[#E58C76] hover:bg-white/5" onClick={() => { setMenu(false); onCancel(order); }}><XCircle className="h-4 w-4" />Bekor qilish</button>
             </div>
           )}
         </div>
       </div>
+      <Button full icon={ChefHat} disabled={!waiterId} loading={isLoading} onClick={go}>Oshxonaga yuborish</Button>
     </>
   );
 }

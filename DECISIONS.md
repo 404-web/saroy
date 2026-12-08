@@ -1,0 +1,22 @@
+# DECISIONS — spec'da yo'q yoki o'zgartirilgan qarorlar
+
+Har qator: nima + nega.
+
+1. **Prisma 6 (7 emas)** — spec'dagi `url = env("DATABASE_URL")` sxemasi Prisma 7 da ishlamaydi (u driver adapter va `prisma.config.ts` talab qiladi); 6-versiya SQLite bilan o'zgarishsiz ishlaydi.
+2. **`.env` fayl ixtiyoriy** — `server/src/loadEnv.js` `.env` bo'lsa o'qiydi, bo'lmasa xavfsiz standart qiymatlarni qo'yadi. Toza klonda `npm install → npm run seed → npm run dev` qo'shimcha qadamsiz ishlaydi.
+3. **Server porti `API_PORT` (4000)** — ko'p dev-vositalar (preview, hosting) frontend uchun `PORT`ni majburan beradi va server Vite bilan bir portga tushib qolardi. `.env.example` dagi `PORT` qatorini `API_PORT=4000` ga almashtirish tavsiya etiladi.
+4. **Seed `prisma db push --force-reset` emas, `db push` + qatorlarni tozalash** — natija bir xil (bo'sh baza + to'liq seed), lekin buzuvchi bayroqsiz; `runSeed()` taqdimotdagi "qayta tiklash" tugmasida ham ishlatiladi.
+5. **Humo test kartasi `9860 0000 0000 0005` → `9860 0000 0000 0000`** — spec'dagi raqam Luhn tekshiruvidan o'tmaydi (testda isbotlangan). Qolgan 5 ta karta o'zgarishsiz.
+6. **Mavjud bo'lmagan taomlar mijoz menyusidan yashirilmaydi, kulrang ko'rinadi** — §6 "faqat mavjudlar" deydi, §11.3 va §20 esa kulrang + "Hozir mavjud emas" lentasini talab qiladi; ikkinchisi tanlandi (buyurtma baribir server tomonidan rad etiladi).
+7. **Bo'sh stollar uchun ochiq endpoint `GET /api/tables/free`** — savatda mijoz stol tanlashi kerak, `/api/tables` esa faqat xodimlar uchun (buyurtma ma'lumotlari bor).
+8. **Qo'shimcha endpointlar:** `GET /api/public-stats` (bosh sahifa raqamlari), `GET /api/orders/mine-staff` (oshpaz statistikasi), `POST /api/orders/:id/call-waiter` ("Naqd — afitsantni chaqirish"), `GET /api/analytics/warnings` (direktor ogohlantirishlari), `POST /api/demo/consume` (bir martalik kirish havolasi).
+9. **"Hamma panellarni ochish" — har rol alohida `*.localhost` manzilda** (`menejer.localhost:5173` …) — bitta brauzerda cookie umumiy, shuning uchun bir domenda 5 xil rol bo'la olmaydi. Chrome/Edge `*.localhost` ni o'zi taniydi; Safari tanimasa, sahifa havolalar ro'yxatini ko'rsatadi.
+10. **Xodim avatarlari — bosh harflar (initials)** — haqiqiy odamlarning rasmini xodim sifatida ko'rsatmaslik uchun (spec shunga ruxsat beradi). Seed `media/avatars/<ism>.webp` fayli bo'lsa o'zi ulaydi.
+11. **Media manbasi: Unsplash (foto) + Pexels (video)**, sahifadagi rasmlar CDN'dan to'g'ridan-to'g'ri yuklandi; Unsplash "download" sahifasi bot-himoyasi bilan yopilgan, uni aylanib o'tishga urinilmadi. Har rasm kontakt-varaqda ko'z bilan tekshirildi, 2 tasi almashtirildi.
+12. **Ba'zi taomlar uchun "eng yaqin" foto** — Unsplash'da norin, chak-chak, mastava kabi milliy taomlarning aniq rasmi kam; mazmunan eng yaqin, qorong'i fonli rasm olindi (CREDITS.md).
+13. **Video formatlari** — vertikal videolar (menyu, login uchun topilganlari) o'rniga gorizontal muqobillari olindi; hammasi ffmpeg bilan 1280×720, ≤14 s, ovozsiz H.264 ga keltirildi (eng kattasi 3 MB).
+14. **"Internetdan qidirish" kalit so'zlari ruscha** (`официант`, `повар` …) — tekshiruvda hh.uz lotincha "ofitsiant" bo'yicha 0 ta vakansiya qaytardi; hh.uz va OLX ruscha sarlavhalarni indekslaydi. Kalit so'z UI'da tahrirlanadi. Barcha 5 havola shabloni 2026-12-08 da ochib tekshirildi (hh.uz → tashkent.hh.uz ga yo'naltiradi — normal).
+15. **Testlarda IP bo'yicha rate-limit** — supertest so'rovlari `X-Forwarded-For` bilan yuboriladi (`trust proxy: loopback`), shuning uchun testlar bir-birining limitiga urilmaydi, rate-limit testi esa haqiqiy 10/daqiqa chegarasini tekshiradi.
+16. **`/api/points/leaderboard` xodimlar uchun** — o'z roli bo'yicha top 10 + o'zi (spec bo'yicha); direktor hammasini ko'radi.
+17. **Seed tarixi bugungi kunni ham qamraydi** (90 daqiqa oldingacha), shunda "Bugun" davri va smena hisoboti bo'sh bo'lmaydi.
+18. **DESIGN_NOTES manbasi** — xulosalar premium restoran va KDS interfeyslarining umumiy ma'lum naqshlariga asoslangan; alohida Dribbble/Behance tadqiqoti (spec §10) bu sessiyada o'tkazilmadi.

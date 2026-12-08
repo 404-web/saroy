@@ -35,7 +35,7 @@ export default function WaiterOrders() {
           <h1 className="font-display text-h3">{user.fullName.split(' ')[0]}</h1>
         </div>
         <div className="text-right text-sm">
-          <div>Yetkazildi <b className="tabular">{pts?.stats?.orders ?? 0}</b></div>
+          <div>Bu oy: <b className="tabular">{pts?.stats?.orders ?? 0}</b> ta buyurtma</div>
           <div className="text-saroy-gold">Bugun <b className="tabular">{(pts?.todayPoints ?? 0) >= 0 ? '+' : ''}{pts?.todayPoints ?? 0}</b> ball</div>
         </div>
       </div>

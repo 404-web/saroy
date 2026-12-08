@@ -30,14 +30,14 @@ export default function OrderCard({ order, onClick, actions, header, late, maxIt
       aria-label={`Buyurtma ${order.code}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <span className="font-display text-xl tabular">{order.code}</span>
-          <span className="flex items-center gap-1.5 text-sm text-saroy-muted">
+          <span className="flex flex-wrap items-center gap-x-1.5 whitespace-nowrap text-sm text-saroy-muted">
             <TypeIcon className="h-4 w-4" aria-hidden />{placeLabel(order)}
             {order.guestName && <span>· {order.guestName}</span>}
           </span>
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex shrink-0 flex-col items-end gap-1">
           {header ?? (showStatus && <StatusBadge status={order.status} />)}
           <span className="flex items-center gap-1 text-xs text-saroy-muted"><Clock className="h-3.5 w-3.5" aria-hidden />{timeAgo(order.createdAt, now)}</span>
         </div>

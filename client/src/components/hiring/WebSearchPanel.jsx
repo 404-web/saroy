@@ -10,7 +10,7 @@ import PhoneInput, { toE164 } from '../../pages/public/auth/PhoneInput';
 import { useCreateCandidateMutation, useSearchLinksQuery } from '../../features/hiring/hiringApi';
 import { errMsg } from '../../app/api';
 
-const KEYWORDS = { WAITER: 'ofitsiant', CHEF: 'oshpaz povar', MANAGER: 'restoran menejeri', OTHER: 'barista' };
+const KEYWORDS = { WAITER: 'официант', CHEF: 'повар', MANAGER: 'менеджер ресторана', OTHER: 'бариста' };
 
 // Generates search links (no scraping) + a form to add a found candidate.
 export default function WebSearchPanel({ vacancy, onClose }) {

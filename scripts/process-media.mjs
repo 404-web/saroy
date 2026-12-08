@@ -53,5 +53,5 @@ if (videosFile) {
 }
 
 writeFileSync(manifestPath, JSON.stringify(manifest));
-writeFileSync(path.resolve('scripts/media-credits.json'), JSON.stringify(credits, null, 2));
+writeFileSync(path.resolve('scripts/media-credits.json'), JSON.stringify(credits, null, 2)); // turned into CREDITS.md
 console.log(`photos+videos: ${credits.length}, manifest entries: ${Object.keys(manifest).length}`);

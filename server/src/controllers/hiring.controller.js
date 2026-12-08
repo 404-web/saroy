@@ -113,7 +113,8 @@ export async function hire(req, res) {
   res.status(201).json({ candidate: updated, user: publicUser(user), tempPassword: password });
 }
 
-const KEYWORDS = { WAITER: 'ofitsiant', CHEF: 'oshpaz povar', MANAGER: 'restoran menejeri', OTHER: 'restoran xodimi' };
+// hh.uz and OLX index Russian titles, so default keywords are Russian (editable in the UI).
+const KEYWORDS = { WAITER: 'официант', CHEF: 'повар', MANAGER: 'менеджер ресторана', OTHER: 'бариста' };
 
 export async function searchLinks(req, res) {
   const v = await prisma.vacancy.findUnique({ where: { id: Number(req.params.id) } });
@@ -126,7 +127,7 @@ export async function searchLinks(req, res) {
     links: [
       { site: 'hh.uz', label: 'Rezyumelar bazasi', description: 'Ish qidirayotgan mutaxassislar rezyumelari', url: `https://hh.uz/search/resume?text=${enc(`${q} ${city}`)}` },
       { site: 'hh.uz', label: 'Raqobatchilar vakansiyalari', description: 'Bozordagi maoshlarni solishtirish uchun', url: `https://hh.uz/search/vacancy?text=${enc(q)}` },
-      { site: 'OLX.uz', label: "Ish bo'limi", description: "E'lonlar orasidan nomzod topish", url: `https://www.olx.uz/rabota/q-${q.trim().replace(/\s+/g, '-')}/` },
+      { site: 'OLX.uz', label: "Ish bo'limi", description: "E'lonlar orasidan nomzod topish", url: `https://www.olx.uz/rabota/q-${enc(q.trim().replace(/\s+/g, '-'))}/` },
       { site: 'LinkedIn', label: 'Odamlar', description: 'Professional profillar', url: `https://www.linkedin.com/search/results/people/?keywords=${enc(`${q} ${city}`)}` },
       { site: 'Google', label: 'Rezyume qidiruvi', description: "Internetdagi barcha manbalar bo'yicha", url: `https://www.google.com/search?q=${enc(`${q} rezyume ${city}`)}` },
     ],
