@@ -1,7 +1,7 @@
 import './loadEnv.js';
 
 export const config = {
-  port: Number(process.env.PORT),
+  port: Number(process.env.API_PORT),
   clientUrl: process.env.CLIENT_URL,
   jwtSecret: process.env.JWT_SECRET,
   simulationMode: process.env.SIMULATION_MODE === 'true',

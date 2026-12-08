@@ -8,3 +8,5 @@ server/uploads/*
 PROGRESS.md
 test-results
 .DS_Store
+server/test.db
+server/test.db-journal

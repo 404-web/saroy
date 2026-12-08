@@ -36,7 +36,7 @@ export default function DishCard({ dish, onOpen, index = 0 }) {
         <button type="button" onClick={() => onOpen?.(dish)} className="text-left font-display text-h4 leading-tight hover:text-saroy-goldLt">{dish.name}</button>
         <p className="line-clamp-2 text-sm text-saroy-muted">{dish.description}</p>
         <p className="text-xs text-saroy-muted/80">{dish.weight}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           <Price value={dish.price} className="text-lg" />
           {line ? (
             <Stepper size="sm" value={line.quantity} onChange={(q) => dispatch(setQuantity({ key: line.key, quantity: q }))} />

@@ -8,7 +8,7 @@ const envFile = path.join(root, '.env');
 if (existsSync(envFile) && typeof process.loadEnvFile === 'function') process.loadEnvFile(envFile);
 
 const defaults = {
-  PORT: '4000',
+  API_PORT: '4000',
   CLIENT_URL: 'http://localhost:5173',
   JWT_SECRET: 'saroy-dev-only-secret-change-in-production-2026',
   DATABASE_URL: 'file:./dev.db',
