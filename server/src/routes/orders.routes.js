@@ -14,6 +14,7 @@ r.post('/', requireRole('CUSTOMER', 'WAITER'), validate(v.createOrder), ah(c.cre
 r.get('/my', requireRole('CUSTOMER'), ah(c.my));
 r.get('/active', requireRole('WAITER', 'CHEF', 'MANAGER', 'DIRECTOR'), ah(c.active));
 r.get('/', mgmt, validate(v.ordersQuery, 'query'), ah(c.list));
+r.get('/mine-staff', requireRole('WAITER', 'CHEF', 'MANAGER'), ah(c.mineStaff));
 r.get('/:id', ah(c.getOne));
 r.get('/:id/receipt', ah(c.receipt));
 r.patch('/:id/items', mgmt, validate(v.orderItems), ah(c.editItems));

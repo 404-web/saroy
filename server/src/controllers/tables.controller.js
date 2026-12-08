@@ -56,3 +56,12 @@ export async function setStatus(req, res) {
   broadcast(table);
   res.json(table);
 }
+
+// Public: free tables for the customer cart (no order details).
+export async function freeTables(_req, res) {
+  res.json(await prisma.table.findMany({
+    where: { status: 'FREE' },
+    select: { id: true, number: true, zone: true, seats: true },
+    orderBy: { number: 'asc' },
+  }));
+}

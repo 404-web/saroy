@@ -88,3 +88,15 @@ export async function callWaiter(req, res) {
   emitTo(`user:${order.waiterId}`, 'order:cash-request', { orderId: order.id, code: order.code, tableNumber: order.table?.number ?? null });
   res.json({ ok: true });
 }
+
+// Staff member's own recent orders (kitchen statistics).
+export async function mineStaff(req, res) {
+  const id = req.user.id;
+  const orders = await prisma.order.findMany({
+    where: { OR: [{ chefId: id }, { waiterId: id }, { managerId: id }], status: { not: 'CANCELLED' } },
+    include: { items: { include: { menuItem: { select: { name: true, prepMinutes: true } } } } },
+    orderBy: { createdAt: 'desc' },
+    take: 200,
+  });
+  res.json(orders);
+}

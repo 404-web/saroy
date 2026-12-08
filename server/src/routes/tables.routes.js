@@ -9,6 +9,7 @@ import * as c from '../controllers/tables.controller.js';
 const r = Router();
 const mgmt = [requireAuth, requireRole('MANAGER', 'DIRECTOR')];
 r.get('/by-token/:token', ah(c.byToken));
+r.get('/free', ah(c.freeTables));
 r.get('/', requireAuth, requireRole('WAITER', 'MANAGER', 'DIRECTOR'), ah(c.listTables));
 r.post('/', ...mgmt, validate(v.table), ah(c.createTable));
 r.patch('/:id/status', requireAuth, requireRole('WAITER', 'MANAGER', 'DIRECTOR'), validate(v.tableStatus), ah(c.setStatus));

@@ -10,6 +10,7 @@ import * as c from '../controllers/menu.controller.js';
 const r = Router();
 const mgmt = [requireAuth, requireRole('MANAGER', 'DIRECTOR')];
 
+r.get('/public-stats', ah(c.publicStats));
 r.get('/categories', optionalAuth, ah(c.listCategories));
 r.post('/categories', ...mgmt, validate(v.category), ah(c.createCategory));
 r.post('/categories/reorder', ...mgmt, validate(v.reorder), ah(c.reorderCategories));

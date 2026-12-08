@@ -3,6 +3,7 @@ import { STAFF_ROLES } from '../config.js';
 import { notFound, conflict } from '../utils/httpError.js';
 import { emitTo } from '../socket/emit.js';
 import { logAudit } from '../services/auditService.js';
+import { periodRange } from '../utils/time.js';
 
 const slugify = (s) => s.toLowerCase()
   .replace(/[‘’ʻʼ`']/g, '')
@@ -124,4 +125,16 @@ export async function deleteCategory(req, res) {
   await prisma.category.delete({ where: { id } });
   await logAudit(req.user.id, 'CATEGORY_CHANGED', 'Category', id, { deleted: true });
   res.json({ ok: true });
+}
+
+// Homepage numbers (public, no personal data).
+export async function publicStats(_req, res) {
+  const { from: start } = periodRange('today');
+  const [dishes, todayOrders, rating] = await Promise.all([
+    prisma.menuItem.count(),
+    prisma.order.count({ where: { createdAt: { gte: start }, status: { not: 'CANCELLED' } } }),
+    prisma.rating.aggregate({ _avg: { foodStars: true, serviceStars: true } }),
+  ]);
+  const avg = rating._avg.foodStars && rating._avg.serviceStars ? (rating._avg.foodStars + rating._avg.serviceStars) / 2 : 0;
+  res.json({ dishes, todayOrders, avgRating: Math.round(avg * 10) / 10 });
 }
