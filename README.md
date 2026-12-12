@@ -103,8 +103,10 @@ Direktor sifatida kiring → **Taqdimot rejimi** (`/direktor/taqdimot`):
 
 Loyiha bitta Node server sifatida ishlaydi: Express API + Socket.io + yig'ilgan React client bitta manzilda. Vercel serverless'da Socket.io va SQLite ishlamagani uchun doimiy Node xosting kerak.
 
-1. Repo'ni GitHub'ga joylang.
-2. [render.com](https://render.com) → **New → Blueprint** → repo'ni tanlang. `render.yaml` hammasini o'zi sozlaydi (`JWT_SECRET` avtomatik yaratiladi).
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/404-web/saroy)
+
+1. Yuqoridagi tugma (yoki [render.com](https://render.com) → **New → Blueprint** → shu repo).
+2. **Apply** — `render.yaml` hammasini o'zi sozlaydi (`JWT_SECRET` avtomatik yaratiladi).
 3. Har ishga tushishda demo baza qayta yaratiladi va to'ldiriladi — taqdimot doim toza ma'lumot bilan ochiladi.
 
 Lokal production sinovi: `NODE_ENV=production PORT=4100 JWT_SECRET=<uzun-sir> npm start` (avval `npm run build`).
