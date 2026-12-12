@@ -4,6 +4,8 @@
 
 Restoranning butun ish jarayonini bitta tizimda boshqaradigan veb-ilova: mijoz buyurtma beradi → menejer qabul qilib oshxonaga yuboradi va afitsant tayinlaydi → oshpaz tayyorlaydi → afitsant yetkazadi → mijoz soxta naqd yoki karta bilan to'laydi → to'lov menejerda ko'rinadi → xodimlarga avtomatik ball beriladi → direktor kim yaxshi ishlayotganini ko'radi.
 
+**Jonli demo:** https://saroy.onrender.com (bepul server — birinchi ochilish ~50 s bo'lishi mumkin)
+
 **Muallif:** Firdavs Abdullayev — Mars IT School, frontend yo'nalishi.
 **Eslatma:** bu o'quv loyihasi. To'lovlar simulyatsiya qilinadi, haqiqiy pul yechilmaydi.
 
