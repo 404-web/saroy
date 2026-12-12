@@ -68,6 +68,7 @@ function List({ title, items, onCancel }) {
                   {r.table && <span>{r.table.number}-stol · {r.table.zone}</span>}
                   <span className="tabular">{r.code}</span>
                 </div>
+                {r.status === 'CANCELLED' && r.cancelReason && <p className="text-sm text-[#E58C76]">Sabab: {r.cancelReason}</p>}
               </div>
               {onCancel && <Button size="sm" variant="ghost" onClick={() => onCancel(r)}>Bekor qilish</Button>}
             </li>

@@ -25,7 +25,7 @@ import { tz } from '../../utils/formatDate';
 
 const FILTERS = [
   { value: 'active', label: 'Faol' },
-  { value: 'PENDING', label: 'Tasdiq kutmoqda' },
+  { value: 'PENDING', label: 'Tasdiq kutilmoqda' },
   { value: 'all', label: 'Hammasi' },
 ];
 const overlaps = (a, b) => Math.abs(new Date(a).getTime() - new Date(b).getTime()) < 120 * 60000;
@@ -96,7 +96,7 @@ export default function ManagerReservations() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={Clock} label={`Bronlar · ${tz(date).format('D MMMM')}`} value={stats.total} hint="bekor qilinganlarsiz" />
-        <StatCard icon={MessageSquare} label="Tasdiq kutmoqda" value={stats.pending} hint="stol biriktiring" />
+        <StatCard icon={MessageSquare} label="Tasdiq kutilmoqda" value={stats.pending} hint="stol biriktiring" />
         <StatCard icon={Users} label="Kutilayotgan mehmonlar" value={stats.guests} hint="faol bronlar bo'yicha" />
       </div>
 
