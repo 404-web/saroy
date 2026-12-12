@@ -4,6 +4,7 @@ import { ACTIVE_STATUSES } from '../config.js';
 import { notFound, conflict } from '../utils/httpError.js';
 import { emitTo } from '../socket/emit.js';
 import { logAudit } from '../services/auditService.js';
+import { upcomingByTable } from '../services/reservationService.js';
 
 const broadcast = (table) => emitTo(['role:WAITER', 'role:MANAGER', 'role:DIRECTOR'], 'table:updated', { table });
 
@@ -17,7 +18,8 @@ export async function listTables(_req, res) {
       },
     },
   });
-  res.json(tables);
+  const upcoming = await upcomingByTable(3);
+  res.json(tables.map((t) => ({ ...t, upcomingReservation: upcoming.get(t.id) ?? null })));
 }
 
 export async function byToken(req, res) {
@@ -58,10 +60,13 @@ export async function setStatus(req, res) {
 }
 
 // Public: free tables for the customer cart (no order details).
+// Tables with a confirmed reservation in the next 90 minutes are held back.
 export async function freeTables(_req, res) {
-  res.json(await prisma.table.findMany({
+  const held = await upcomingByTable(1.5);
+  const tables = await prisma.table.findMany({
     where: { status: 'FREE' },
     select: { id: true, number: true, zone: true, seats: true },
     orderBy: { number: 'asc' },
-  }));
+  });
+  res.json(tables.filter((t) => !held.has(t.id)));
 }

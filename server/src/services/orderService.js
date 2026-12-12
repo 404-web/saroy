@@ -7,6 +7,7 @@ import { emitOrderNew, emitOrderUpdated, emitTo, joinUserToOrder } from '../sock
 import { logAudit } from './auditService.js';
 import { notify, notifyRole } from './notificationService.js';
 import * as points from './pointsService.js';
+import { consumeForOrder } from './inventoryService.js';
 
 const userSel = { select: { id: true, fullName: true, avatarUrl: true, role: true, phone: true } };
 
@@ -41,7 +42,7 @@ async function syncTableStatus(tableId, tx = prisma) {
 // Server-side pricing: client prices are ignored.
 export async function priceItems(items, tx = prisma) {
   const ids = [...new Set(items.map((i) => i.menuItemId))];
-  const menu = await tx.menuItem.findMany({ where: { id: { in: ids } } });
+  const menu = await tx.menuItem.findMany({ where: { id: { in: ids } }, include: { recipe: { include: { ingredient: true } } } });
   const byId = new Map(menu.map((m) => [m.id, m]));
   let subtotal = 0;
   let target = 0;
@@ -49,6 +50,9 @@ export async function priceItems(items, tx = prisma) {
     const m = byId.get(i.menuItemId);
     if (!m) throw badRequest('Menyuda bunday taom yo\'q');
     if (!m.isAvailable) throw badRequest(`«${m.name}» hozir mavjud emas`);
+    // Stock check: how many portions the warehouse can still cover.
+    const portions = m.recipe.length ? Math.floor(Math.min(...m.recipe.map((r) => r.ingredient.stock / r.amount)) + 1e-9) : Infinity;
+    if (i.quantity > portions) throw badRequest(`«${m.name}» dan faqat ${portions} porsiya qoldi`);
     subtotal += m.price * i.quantity;
     target = Math.max(target, m.prepMinutes);
     return { menuItemId: m.id, quantity: i.quantity, unitPrice: m.price, note: i.note || null };
@@ -150,7 +154,9 @@ export async function startCooking(id, by) {
     await tx.orderItem.updateMany({ where: { orderId: id, itemStatus: 'WAITING' }, data: { itemStatus: 'COOKING' } });
     return tx.order.update({ where: { id }, data: { status: 'COOKING', chefId: by.id, cookingStartedAt: new Date() } });
   });
-  return finish(updated, order.status, by, 'ORDER_COOKING_STARTED');
+  const full = await finish(updated, order.status, by, 'ORDER_COOKING_STARTED');
+  await consumeForOrder(full, by);
+  return full;
 }
 
 export async function setItemStatus(orderId, itemId, by, itemStatus) {

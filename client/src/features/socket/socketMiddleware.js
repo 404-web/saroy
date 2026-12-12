@@ -120,6 +120,18 @@ export const socketMiddleware = (store) => {
       inv(['Candidates', 'Vacancies']);
       if (role() === 'DIRECTOR') { toast(`Yangi nomzod: ${candidate.fullName}`); playSound('soft'); }
     });
+    socket.on('reservation:updated', ({ reservation }) => {
+      inv(['Reservations', 'Tables']);
+      const r = role();
+      if (reservation.status === 'PENDING' && (r === 'MANAGER' || r === 'DIRECTOR')) {
+        toast(`Yangi bron: ${reservation.guestName} · ${reservation.guests} kishi`);
+        if (r === 'MANAGER') playSound('soft');
+      }
+      if (r === 'CUSTOMER' && reservation.customerId === me()?.id && reservation.status === 'CONFIRMED') {
+        toast.success(`Bron tasdiqlandi: ${reservation.table?.number}-stol`);
+      }
+    });
+    socket.on('inventory:updated', () => inv(['Inventory']));
     socket.on('demo:status', () => inv(['Demo']));
   }
 

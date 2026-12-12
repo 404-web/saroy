@@ -16,6 +16,7 @@ import { useCreateTableMutation, useDeleteTableMutation, useTablesQuery, useUpda
 import { errMsg } from '../../app/api';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { ZONES } from '../../components/menu/zones';
+import { formatTime } from '../../utils/formatDate';
 
 const qrUrl = (t) => `${window.location.origin}/stol/${t.qrToken}`;
 const STATUS = { FREE: ['olive', "Bo'sh"], OCCUPIED: ['amber', 'Band'], RESERVED: ['muted', 'Bron'] };
@@ -62,6 +63,7 @@ export default function ManagerTables() {
     { key: 'zone', header: 'Zona' },
     { key: 'seats', header: "O'rindiq", align: 'right' },
     { key: 'status', header: 'Holat', render: (t) => <Badge tone={STATUS[t.status][0]}>{STATUS[t.status][1]}</Badge> },
+    { key: 'res', header: 'Yaqin bron', render: (t) => (t.upcomingReservation ? <span className="text-sm"><b className="tabular">{formatTime(t.upcomingReservation.startsAt)}</b> · {t.upcomingReservation.guestName}</span> : '—') },
     { key: 'orders', header: 'Faol buyurtma', render: (t) => (t.orders.length ? t.orders.map((o) => o.code).join(', ') : '—') },
     {
       key: 'actions', header: '', render: (t) => (

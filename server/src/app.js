@@ -22,10 +22,13 @@ import hiringRoutes from './routes/hiring.routes.js';
 import notificationsRoutes from './routes/notifications.routes.js';
 import auditRoutes from './routes/audit.routes.js';
 import demoRoutes from './routes/demo.routes.js';
+import reservationsRoutes from './routes/reservations.routes.js';
+import inventoryRoutes from './routes/inventory.routes.js';
 
 export function createApp() {
   const app = express();
-  app.set('trust proxy', 'loopback');
+  // Behind one hosting proxy in production (real client IP for rate limits); loopback locally/tests.
+  app.set('trust proxy', config.isProd ? 1 : 'loopback');
   app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
   app.use(cors({ origin: config.clientUrl, credentials: true }));
   app.use(express.json({ limit: '200kb' }));
@@ -57,6 +60,8 @@ export function createApp() {
   app.use('/api/notifications', notificationsRoutes);
   app.use('/api/audit', auditRoutes);
   app.use('/api/demo', demoRoutes);
+  app.use('/api/reservations', reservationsRoutes);
+  app.use('/api/inventory', inventoryRoutes);
   app.use('/api', notFoundHandler);
 
   // Production: serve the built client from the same origin.

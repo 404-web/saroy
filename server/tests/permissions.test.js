@@ -4,6 +4,14 @@ import { app, login, resetDb, prisma } from './helpers.js';
 
 beforeAll(resetDb);
 
+describe('malformed ids', () => {
+  it('non-numeric id returns 400, not 500', async () => {
+    const m = await login('MANAGER');
+    expect((await m.get('/api/orders/abc')).status).toBe(400);
+    expect((await m.post('/api/reservations/xyz/confirm').send({ tableId: 1 })).status).toBe(400);
+  });
+});
+
 describe('permissions', () => {
   it('anonymous requests to protected routes get 401', async () => {
     await request(app).get('/api/orders/active').expect(401);

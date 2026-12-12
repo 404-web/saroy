@@ -11,6 +11,7 @@ import { SkeletonGrid } from '../../components/ui/Skeleton';
 import { useTablesQuery } from '../../features/menu/menuApi';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { ZONES } from '../../components/menu/zones';
+import { formatTime } from '../../utils/formatDate';
 
 const COLORS = { FREE: 'border-saroy-olive/70 bg-saroy-olive/15 text-[#8BC497]', OCCUPIED: 'border-saroy-amber/70 bg-saroy-amber/15 text-[#F0B475]', RESERVED: 'border-white/15 bg-white/5 text-saroy-muted' };
 const LABELS = { FREE: "Bo'sh", OCCUPIED: 'Band', RESERVED: 'Bron' };
@@ -36,6 +37,7 @@ export default function WaiterTables() {
               <button key={t.id} type="button" onClick={() => setSel(t.id)} className={clsx('flex flex-col items-center justify-center rounded-[22px] border-2 transition active:scale-95', size, COLORS[t.status])} aria-label={`${t.number}-stol, ${LABELS[t.status]}, ${t.seats} kishilik`}>
                 <span className="font-display text-3xl">{t.number}</span>
                 <span className="text-[11px]">{t.seats} kishi</span>
+                {t.upcomingReservation && <span className="mt-0.5 rounded-full bg-saroy-gold/20 px-1.5 text-[10px] tabular text-saroy-goldLt">bron {formatTime(t.upcomingReservation.startsAt)}</span>}
               </button>
             );
           })}
@@ -45,6 +47,7 @@ export default function WaiterTables() {
         {selected && (
           <div className="flex flex-col gap-4 pb-4">
             <p className="text-sm text-saroy-muted">{selected.seats} kishilik · {LABELS[selected.status]}</p>
+            {selected.upcomingReservation && <p className="rounded-ctl border border-saroy-gold/40 p-3 text-sm">Bron: <b className="tabular">{formatTime(selected.upcomingReservation.startsAt)}</b> · {selected.upcomingReservation.guestName} · {selected.upcomingReservation.guests} kishi</p>}
             {selected.orders.length ? selected.orders.map((o) => (
               <div key={o.id} className="flex items-center justify-between rounded-ctl border border-saroy-line p-3">
                 <div><div className="font-semibold">{o.code}</div><div className="text-xs text-saroy-muted">{o.waiter?.fullName ?? 'Afitsant tayinlanmagan'}</div></div>

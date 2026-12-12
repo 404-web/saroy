@@ -2,21 +2,30 @@ import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   Activity, BarChart3, BookOpen, Briefcase, ClipboardList, CreditCard, LayoutDashboard, Presentation, Receipt,
-  ScrollText, ShieldCheck, Trophy, Users, UtensilsCrossed, Armchair, UserSearch,
+  ScrollText, ShieldCheck, Trophy, Users, UtensilsCrossed, Armchair, UserSearch, CalendarClock, Package,
 } from 'lucide-react';
 import { useActiveOrdersQuery } from '../../features/orders/ordersApi';
+import { useReservationsQuery } from '../../features/reservations/reservationsApi';
+import { useInventorySummaryQuery } from '../../features/inventory/inventoryApi';
 
 export function useStaffNav(variant) {
   const { pathname } = useLocation();
   const role = useSelector((s) => s.auth.user?.role);
   const { data: active = [] } = useActiveOrdersQuery(undefined, { skip: !role || !['MANAGER', 'DIRECTOR'].includes(role) });
   const live = active.filter((o) => o.status !== 'SERVED').length;
+  const staff = !role || !['MANAGER', 'DIRECTOR'].includes(role);
+  const { data: pendingRes = [] } = useReservationsQuery({ status: 'PENDING' }, { skip: staff });
+  const { data: inv } = useInventorySummaryQuery(undefined, { skip: staff });
+  const pending = pendingRes.length;
+  const low = inv?.lowCount ?? 0;
 
   const manager = [
     { to: '/menejer', end: true, label: 'Jonli buyurtmalar', icon: Activity, badge: live },
     { to: '/menejer/tolovlar', label: "To'lovlar", icon: CreditCard },
     { to: '/menejer/menyu', label: 'Menyu', icon: UtensilsCrossed },
     { to: '/menejer/stollar', label: 'Stollar', icon: Armchair },
+    { to: '/menejer/bronlar', label: 'Bronlar', icon: CalendarClock, badge: pending },
+    { to: '/menejer/ombor', label: 'Ombor', icon: Package, badge: low },
     { to: '/menejer/xodimlar', label: 'Xodimlar', icon: Users },
     { to: '/menejer/hisobot', label: 'Smena hisoboti', icon: ClipboardList },
   ];
@@ -30,6 +39,8 @@ export function useStaffNav(variant) {
     { to: '/menejer/tolovlar', label: "To'lovlar", icon: CreditCard },
     { to: '/menejer/menyu', label: 'Menyu', icon: UtensilsCrossed },
     { to: '/menejer/stollar', label: 'Stollar', icon: Armchair },
+    { to: '/menejer/bronlar', label: 'Bronlar', icon: CalendarClock, badge: pending },
+    { to: '/menejer/ombor', label: 'Ombor', icon: Package, badge: low },
     { to: '/menejer/hisobot', label: 'Smena hisoboti', icon: BarChart3 },
     { to: '/direktor/audit', label: 'Audit jurnali', icon: ScrollText, section: 'Tizim' },
     { to: '/direktor/taqdimot', label: 'Taqdimot rejimi', icon: Presentation },
@@ -37,7 +48,7 @@ export function useStaffNav(variant) {
   ];
   const items = role === 'DIRECTOR' ? director : manager;
   const titles = {
-    '/menejer': 'Jonli buyurtmalar', '/menejer/tolovlar': "To'lovlar", '/menejer/menyu': 'Menyu', '/menejer/stollar': 'Stollar',
+    '/menejer': 'Jonli buyurtmalar', '/menejer/tolovlar': "To'lovlar", '/menejer/menyu': 'Menyu', '/menejer/stollar': 'Stollar', '/menejer/bronlar': 'Bronlar', '/menejer/ombor': 'Ombor',
     '/menejer/xodimlar': 'Xodimlar', '/menejer/hisobot': 'Smena hisoboti', '/direktor': 'Boshqaruv paneli', '/direktor/reyting': 'Reyting va ballar',
     '/direktor/xodimlar': 'Xodimlar', '/direktor/vakansiyalar': 'Vakansiyalar', '/direktor/nomzodlar': 'Nomzodlar', '/direktor/audit': 'Audit jurnali',
     '/direktor/taqdimot': 'Taqdimot rejimi',

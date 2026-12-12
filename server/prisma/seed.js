@@ -12,6 +12,9 @@ import { categories, dishes } from './seed-data/menu.js';
 import { staff, customers } from './seed-data/staff.js';
 import { tables } from './seed-data/tables.js';
 import { buildHistory } from './seed-data/history.js';
+import { ingredients, recipes } from './seed-data/inventory.js';
+import { reservations } from './seed-data/reservations.js';
+import { tz } from '../src/utils/time.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.resolve(here, '../../client/public');
@@ -20,6 +23,10 @@ const mediaIf = (rel) => (existsSync(path.join(PUBLIC, rel)) ? `/${rel.replace(/
 async function wipe() {
   // Child tables first.
   await prisma.$transaction([
+    prisma.stockMovement.deleteMany(),
+    prisma.recipeItem.deleteMany(),
+    prisma.ingredient.deleteMany(),
+    prisma.reservation.deleteMany(),
     prisma.pointEvent.deleteMany(),
     prisma.notification.deleteMany(),
     prisma.auditLog.deleteMany(),
@@ -232,6 +239,58 @@ export async function runSeed({ quiet = false } = {}) {
   await mk(4, { status: 'READY', table: 12, items: [['manti', 1], ['qoy-shorva', 1], ['ayron', 2]], waiter: 'javohir', chef: 'rustam', minutesAgo: 18 });
   for (const t of [5, 3, 9, 12]) await prisma.table.update({ where: { number: t }, data: { status: 'OCCUPIED' } });
   await prisma.table.update({ where: { number: 10 }, data: { status: 'RESERVED' } });
+
+  // ---- warehouse ----
+  const ingByKey = {};
+  for (const { key, ...data } of ingredients) ingByKey[key] = await prisma.ingredient.create({ data });
+  for (const [slug, items] of Object.entries(recipes)) {
+    await prisma.recipeItem.createMany({
+      data: items.map(([key, amount]) => ({ menuItemId: dishBySlug[slug].id, ingredientId: ingByKey[key].id, amount })),
+    });
+  }
+  // A week of deliveries and write-offs so the movement log is not empty.
+  const deliveries = [
+    ['qoy', 'IN', 25, 6, "Yetkazib beruvchi: «Qorasuv go'sht»", 'dilnoza'],
+    ['guruch', 'IN', 40, 6, 'Devzira, 2 qop', 'dilnoza'],
+    ['mol', 'IN', 20, 5, "Yetkazib beruvchi: «Qorasuv go'sht»", 'sardor'],
+    ['sabzi', 'IN', 30, 4, 'Oloy bozori', 'sardor'],
+    ['pomidor', 'WASTE', 2.5, 3, 'Ezilib qolgan', 'rustam'],
+    ['un', 'IN', 50, 3, '1 qop un', 'dilnoza'],
+    ['qatiq', 'WASTE', 2, 2, "Muddati o'tgan", 'rustam'],
+    ['tovuq', 'IN', 12, 2, 'Yangi, muzlatilmagan', 'sardor'],
+    ['marmar', 'IN', 3, 1, 'Ribay — haftalik partiya', 'dilnoza'],
+    ['kokat', 'WASTE', 0.5, 1, "So'lib qolgan", 'aziza'],
+  ];
+  for (const [key, type, amount, daysAgo, note, who] of deliveries) {
+    const ing = ingByKey[key];
+    await prisma.stockMovement.create({
+      data: {
+        ingredientId: ing.id, type, amount: type === 'IN' ? amount : -amount, balance: ing.stock,
+        userId: S[who].id, note, createdAt: new Date(now - daysAgo * 86400000),
+      },
+    });
+  }
+  log(`  ombor: ${ingredients.length} mahsulot, ${Object.keys(recipes).length} retsept`);
+
+  // ---- reservations ----
+  const at = (dayOffset, hhmm) => {
+    const [h, m] = hhmm.split(':').map(Number);
+    return tz(now).startOf('day').add(dayOffset, 'day').hour(h).minute(m).toDate();
+  };
+  const soon = new Date(Math.ceil((now + 60 * 60000) / 1800000) * 1800000); // ~1 h ahead, on a half-hour
+  for (const [i, r] of reservations({ at, soon, mijozId: S.mijoz.id }).entries()) {
+    const ref = Math.min(now, r.startsAt.getTime());
+    await prisma.reservation.create({
+      data: {
+        code: `B-${String(i + 1).padStart(4, '0')}`, guestName: r.guestName, phone: r.phone, guests: r.guests,
+        startsAt: r.startsAt, status: r.status, note: r.note ?? null, cancelReason: r.cancelReason ?? null,
+        customerId: r.customerId ?? null, tableId: r.table ? tableByNumber[r.table].id : null,
+        createdAt: new Date(ref - 2 * 86400000),
+        confirmedAt: ['CONFIRMED', 'SEATED', 'COMPLETED', 'NO_SHOW'].includes(r.status) ? new Date(ref - 86400000) : null,
+        seatedAt: r.status === 'COMPLETED' ? r.startsAt : null,
+      },
+    });
+  }
 
   // ---- hiring ----
   const vac = async (data) => prisma.vacancy.create({ data });

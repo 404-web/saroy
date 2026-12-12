@@ -12,6 +12,8 @@ const L = (f) => lazy(f);
 const HomePage = L(() => import('./pages/public/HomePage'));
 const MenuPage = L(() => import('./pages/public/MenuPage'));
 const CartPage = L(() => import('./pages/public/CartPage'));
+const ReservationPage = L(() => import('./pages/public/ReservationPage'));
+const MyReservationsPage = L(() => import('./pages/public/MyReservationsPage'));
 const MyOrdersPage = L(() => import('./pages/public/MyOrdersPage'));
 const OrderDetailPage = L(() => import('./pages/public/OrderDetailPage'));
 const ReceiptPage = L(() => import('./pages/public/ReceiptPage'));
@@ -45,6 +47,8 @@ const ManagerPayments = L(() => import('./pages/manager/ManagerPayments'));
 const ManagerMenu = L(() => import('./pages/manager/ManagerMenu'));
 const ManagerTables = L(() => import('./pages/manager/ManagerTables'));
 const ManagerStaff = L(() => import('./pages/manager/ManagerStaff'));
+const ManagerReservations = L(() => import('./pages/manager/ManagerReservations'));
+const ManagerInventory = L(() => import('./pages/manager/ManagerInventory'));
 const ManagerShiftReport = L(() => import('./pages/manager/ManagerShiftReport'));
 const DirectorDashboard = L(() => import('./pages/director/DirectorDashboard'));
 const DirectorRanking = L(() => import('./pages/director/DirectorRanking'));
@@ -73,6 +77,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="menyu" element={<MenuPage />} />
           <Route path="savat" element={<CartPage />} />
+          <Route path="bron" element={<ReservationPage />} />
           <Route path="ish-orinlari" element={<CareersPage />} />
           <Route path="ish-orinlari/:id" element={<VacancyPage />} />
           <Route path="loyiha-haqida" element={<AboutProjectPage />} />
@@ -81,6 +86,7 @@ export default function App() {
           <Route element={<RequireRole roles={['CUSTOMER']} />}>
             <Route path="buyurtmalarim" element={<MyOrdersPage />} />
             <Route path="profil" element={<ProfilePage />} />
+            <Route path="bronlarim" element={<MyReservationsPage />} />
           </Route>
           <Route element={<RequireRole />}>
             <Route path="buyurtma/:id" element={<OrderDetailPage />} />
@@ -114,6 +120,8 @@ export default function App() {
             <Route path="tolovlar" element={<ManagerPayments />} />
             <Route path="menyu" element={<ManagerMenu />} />
             <Route path="stollar" element={<ManagerTables />} />
+            <Route path="bronlar" element={<ManagerReservations />} />
+            <Route path="ombor" element={<ManagerInventory />} />
             <Route path="xodimlar" element={<ManagerStaff />} />
             <Route path="hisobot" element={<ManagerShiftReport />} />
           </Route>

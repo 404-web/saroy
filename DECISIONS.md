@@ -20,3 +20,10 @@ Har qator: nima + nega.
 16. **`/api/points/leaderboard` xodimlar uchun** — o'z roli bo'yicha top 10 + o'zi (spec bo'yicha); direktor hammasini ko'radi.
 17. **Seed tarixi bugungi kunni ham qamraydi** (90 daqiqa oldingacha), shunda "Bugun" davri va smena hisoboti bo'sh bo'lmaydi.
 18. **DESIGN_NOTES manbasi** — xulosalar premium restoran va KDS interfeyslarining umumiy ma'lum naqshlariga asoslangan; alohida Dribbble/Behance tadqiqoti (spec §10) bu sessiyada o'tkazilmadi.
+19. **Bron qilish (2026-12-12, spec'dan tashqari)** — bron 2 soatga, 30 daqiqalik vaqtlar, 10:00–21:00; sig'im = mos stollar soni − shu oraliqdagi faol bronlar (stolsiz kutayotgan bronlar ham hisobga olinadi). Holatlar: PENDING → CONFIRMED → SEATED → COMPLETED, yoki NO_SHOW / CANCELLED; noto'g'ri o'tish → 400. Mehmon akkauntsiz ham bron qila oladi (5/soat limit).
+20. **Ombor: mahsulot oshpaz "Boshlash"ni bosganda ayriladi** (buyurtma yaratilganda emas) — real oshxonada mahsulot pishirishda sarflanadi; bekor qilingan yangi buyurtma omborga ta'sir qilmaydi. Qoldiq 0 dan pastga tushmaydi.
+21. **Avtomatik stop-list faqat o'zi to'xtatgan taomni qaytaradi** (`autoStopped` bayrog'i) — oshpaz qo'lda to'xtatgan taomni kirim qaytarib yubormasligi uchun.
+22. **Tannarx narxlari ulgurji bozor narxiga yaqin** olingan (o'rtacha food-cost ≈ 24%), restoranlar uchun odatiy 25–35% oralig'iga mos.
+23. **60 kunlik tarix ombordan ayirmaydi** — tarix servislar orqali emas, to'g'ridan-to'g'ri yoziladi; ombor tarixdan keyin to'ldiriladi, shuning uchun boshlang'ich qoldiq realistik.
+24. **Production: bitta Render servisi** — Vercel serverless'da Socket.io ulanishi va SQLite fayli saqlanmaydi. Demo baza har startda qayta seed qilinadi (bepul instansiya uxlab qolib qayta turadi). `trust proxy = 1` (rate-limit haqiqiy IP bo'yicha), `JWT_SECRET` standart qiymat bilan production'da ishga tushmaydi.
+25. **Noto'g'ri ID (masalan `/api/orders/abc`) → 400**, 500 emas — errorHandler Prisma validatsiya xatosini mijoz xatosi deb qaytaradi.

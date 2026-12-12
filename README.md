@@ -13,12 +13,14 @@ Restoranning butun ish jarayonini bitta tizimda boshqaradigan veb-ilova: mijoz b
 
 | Rol | Panel | Asosiy ish |
 |---|---|---|
-| Mijoz | `/menyu`, `/buyurtmalarim` | menyu, savat, QR orqali stol, buyurtma, karta bilan oldindan yoki keyin to'lash, kuzatish, baholash |
+| Mijoz | `/menyu`, `/bron`, `/buyurtmalarim`, `/bronlarim` | menyu, savat, QR orqali stol, **stol bron qilish** (sana, kishi soni, bo'sh vaqtlar), buyurtma, karta bilan to'lash, kuzatish, baholash |
 | Afitsant | `/afitsant` (telefon) | biriktirilgan buyurtmalar, "Tayyor" signali (ovoz + tebranish), stollar xaritasi, yangi buyurtma, naqd/karta to'lov, ballarim |
 | Oshpaz | `/oshxona` (planshet/TV) | 3 ustunli navbat, taymerlar, taomlarni belgilash, stop-list, statistika |
-| Menejer | `/menejer` | jonli kanban, afitsant tayinlash, to'lovlar (CSV), menyu va kategoriyalar, stollar va QR chop etish, xodimlar, smena hisoboti |
+| Menejer | `/menejer` | jonli kanban, afitsant tayinlash, to'lovlar (CSV), menyu va kategoriyalar, stollar va QR chop etish, **bronlar** (stol biriktirish, keldi/kelmadi), **ombor** (qoldiq, kirim, isrof, inventarizatsiya, retseptlar, tannarx), xodimlar, smena hisoboti |
 | Direktor | `/direktor` | tahlil grafiklari, oyning eng yaxshi xodimi, reyting va podium, qo'lda ball/jarima, xodim profili, vakansiyalar, nomzodlar kanbani, internetdan qidirish, audit jurnali, taqdimot rejimi |
 
+- **Stol bron qilish**: 10:00–21:00 oralig'ida 30 daqiqalik vaqtlar, bron 2 soatga; bo'sh vaqtlar stollar sig'imi va boshqa bronlar bo'yicha hisoblanadi. Menejer mos stolni biriktiradi (bir stolga bir vaqtda ikki bron — 409), mijozga xabar boradi. 90 daqiqa ichida bron qilingan stol mijozning "bo'sh stollar" ro'yxatidan yashiriladi; stollar xaritasida "bron 19:00" belgisi chiqadi.
+- **Ombor**: 41 mahsulot va 45 taom retsepti. Oshpaz "Boshlash"ni bosganda retsept × miqdor ombordan avtomatik ayriladi; minimal darajadan tushsa menejerga ogohlantirish; mahsulot tugasa taom **o'zi stop-listga tushadi** va kirim qilinganda o'zi qaytadi (qo'lda to'xtatilgan taomga tegmaydi). Qoldiqdan ko'p porsiya buyurtma qilinsa — "faqat N porsiya qoldi". Har harakat (kirim, sarf, isrof, inventarizatsiya) tarixda; har taomning tannarxi va food-cost foizi.
 - **Real vaqt** (Socket.io): buyurtma, to'lov va ballar barcha ekranlarda reload'siz yangilanadi; ovozlar Web Audio orqali (faylsiz).
 - **Holatlar mashinasi** serverda: noto'g'ri o'tish → 400; narxlar faqat server tomonidan hisoblanadi.
 - **Ball tizimi**: tezlik va baholar asosida avtomatik, darajalar ("Yangi" → "Saroy afsonasi") va nishonlar.
@@ -97,6 +99,16 @@ Direktor sifatida kiring → **Taqdimot rejimi** (`/direktor/taqdimot`):
    8. `/ish-orinlari` dan PDF bilan ariza → direktor nomzodlar kanbanida "Ishga olindi" ga suradi → yangi xodim akkaunti yaratiladi
 4. **"Ma'lumotlarni qayta tiklash"** — hammasini boshlang'ich holatga qaytaradi.
 
+## Internetga chiqarish (Render)
+
+Loyiha bitta Node server sifatida ishlaydi: Express API + Socket.io + yig'ilgan React client bitta manzilda. Vercel serverless'da Socket.io va SQLite ishlamagani uchun doimiy Node xosting kerak.
+
+1. Repo'ni GitHub'ga joylang.
+2. [render.com](https://render.com) → **New → Blueprint** → repo'ni tanlang. `render.yaml` hammasini o'zi sozlaydi (`JWT_SECRET` avtomatik yaratiladi).
+3. Har ishga tushishda demo baza qayta yaratiladi va to'ldiriladi — taqdimot doim toza ma'lumot bilan ochiladi.
+
+Lokal production sinovi: `NODE_ENV=production PORT=4100 JWT_SECRET=<uzun-sir> npm start` (avval `npm run build`).
+
 ## Skrinshotlar
 
 | | |
@@ -109,7 +121,7 @@ Barcha rasmlar: [`screenshots/`](screenshots).
 
 ## Sifat tekshiruvi
 
-- `npm test` — 27 ta backend test (auth, ruxsatlar, buyurtma oqimi, to'lov, ballar) — hammasi yashil.
+- `npm test` — 40 ta backend test (auth, ruxsatlar, buyurtma oqimi, to'lov, ballar, bronlar, ombor) — hammasi yashil.
 - `node scripts/smoke.mjs` — 5 rol demo kirish orqali, 403 sahifalar, real-vaqt (mijoz buyurtmasi menejer ekranida reload'siz chiqishi), 25 skrinshot, console xatolari = 0.
 - Lighthouse natijalari hali o'lchanmagan.
 

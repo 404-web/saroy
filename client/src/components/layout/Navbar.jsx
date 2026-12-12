@@ -15,6 +15,7 @@ import { uz } from '../../locales/uz';
 const links = [
   { to: '/', label: uz.nav.home, end: true },
   { to: '/menyu', label: uz.nav.menu },
+  { to: '/bron', label: uz.nav.booking },
   { to: '/#biz-haqimizda', label: uz.nav.about, hash: true },
   { to: '/ish-orinlari', label: uz.nav.careers },
 ];

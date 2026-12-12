@@ -1,0 +1,23 @@
+# Render Blueprint — one Node service: Express API + Socket.io + built React client, SQLite demo DB.
+# The demo database is recreated and re-seeded on every start (free instances sleep and restart),
+# so the live demo always opens with fresh, realistic data.
+services:
+  - type: web
+    name: saroy
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        value: file:./prod.db
+      - key: SIMULATION_MODE
+        value: "true"

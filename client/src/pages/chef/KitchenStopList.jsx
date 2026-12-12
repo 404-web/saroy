@@ -29,7 +29,7 @@ export default function KitchenStopList() {
           {list.map((d) => (
             <li key={d.id} className="flex items-center gap-4 rounded-card border border-saroy-line bg-saroy-coal p-3">
               <SmartImage src={d.imageUrl} alt={d.name} className="h-16 w-16 shrink-0 rounded-ctl" grayscale={!d.isAvailable} />
-              <div className="min-w-0 flex-1"><div className="truncate text-lg font-semibold">{d.name}</div><div className="text-xs text-saroy-muted">{d.category.name}</div></div>
+              <div className="min-w-0 flex-1"><div className="truncate text-lg font-semibold">{d.name}</div><div className="text-xs text-saroy-muted">{d.category.name}{d.autoStopped && !d.isAvailable && <span className="ml-2 text-[#E58C76]">· omborda mahsulot tugagan</span>}</div></div>
               <Toggle size="lg" checked={d.isAvailable} onChange={(v) => toggle(d, v)} label={`${d.name} mavjudligi`} showLabel onLabel="Mavjud" offLabel="Mavjud emas" />
             </li>
           ))}

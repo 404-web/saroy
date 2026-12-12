@@ -19,6 +19,8 @@ export const uz = {
     careers: "Ish o'rinlari",
     login: 'Kirish',
     myOrders: 'Buyurtmalarim',
+    booking: 'Stol bron qilish',
+    myBookings: 'Bronlarim',
     profile: 'Profil',
     logout: 'Chiqish',
     myPanel: 'Mening panelim',

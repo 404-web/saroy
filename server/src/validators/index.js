@@ -108,5 +108,28 @@ export const v = {
     status: z.enum(CANDIDATE_STATUSES).optional(), directorNote: optStr(2000),
     interviewAt: z.string().datetime({ offset: true }).optional().nullable().or(z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)),
   }),
+  reservation: z.object({
+    guestName: name, phone,
+    guests: z.coerce.number().int().min(1, "Kamida 1 kishi").max(30, "Ko'pi bilan 30 kishi"),
+    startsAt: z.string().datetime({ offset: true, message: "Sana noto'g'ri" }),
+    note: optStr(200),
+  }),
+  slotsQuery: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Sana noto'g'ri"), guests: z.coerce.number().int().min(1).max(30).default(2) }),
+  reservationsQuery: z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), status: z.string().optional() }),
+  reservationConfirm: z.object({ tableId: id }),
+  reservationStatus: z.object({ status: z.enum(["SEATED", "COMPLETED", "NO_SHOW", "CANCELLED"]), reason: optStr(200) }),
+
+  ingredient: z.object({
+    name: z.string().trim().min(2).max(60), unit: z.enum(["kg", "l", "dona"]),
+    stock: z.coerce.number().min(0).max(100000), minStock: z.coerce.number().min(0).max(100000),
+    costPerUnit: z.coerce.number().int().min(0).max(10_000_000),
+  }),
+  stockMove: z.object({
+    type: z.enum(["IN", "WASTE", "ADJUST"]),
+    amount: z.coerce.number().min(0, "Miqdor manfiy bo'lmasin").max(100000),
+    note: optStr(200),
+  }).refine((d) => d.type === "ADJUST" || d.amount > 0, { message: "Miqdorni kiriting", path: ["amount"] }),
+  recipe: z.object({ items: z.array(z.object({ ingredientId: id, amount: z.coerce.number().positive().max(100) })).max(30) }),
+
   hire: z.object({ role: z.enum(['WAITER', 'CHEF', 'MANAGER']), phone: phone.optional() }),
 };

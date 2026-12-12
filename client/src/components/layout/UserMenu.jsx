@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { ChevronDown, LayoutDashboard, LogOut, Receipt, User } from 'lucide-react';
+import { CalendarClock, ChevronDown, LayoutDashboard, LogOut, Receipt, User } from 'lucide-react';
 import Avatar from '../ui/Avatar';
 import { useLogoutMutation } from '../../features/auth/authApi';
 import { roleHome } from '../../utils/roleHome';
@@ -25,7 +25,7 @@ export default function UserMenu() {
 
   if (!user) return null;
   const items = user.role === 'CUSTOMER'
-    ? [{ to: '/buyurtmalarim', label: uz.nav.myOrders, icon: Receipt }, { to: '/profil', label: uz.nav.profile, icon: User }]
+    ? [{ to: '/buyurtmalarim', label: uz.nav.myOrders, icon: Receipt }, { to: '/bronlarim', label: uz.nav.myBookings, icon: CalendarClock }, { to: '/profil', label: uz.nav.profile, icon: User }]
     : [{ to: roleHome(user.role), label: uz.nav.myPanel, icon: LayoutDashboard }];
 
   const onLogout = async () => { setOpen(false); await logout(); navigate('/'); };
