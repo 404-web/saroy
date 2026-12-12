@@ -9,6 +9,7 @@ import { notify } from '../services/notificationService.js';
 import { publicUser } from './auth.controller.js';
 import { allTimeTotals, levelFor, staffStats, computeBadges } from '../services/pointsService.js';
 import { orderInclude } from '../services/orderService.js';
+import { assertNotLockedDemo } from '../utils/demoLock.js';
 
 const managerScope = ['WAITER', 'CHEF'];
 const allStaff = ['WAITER', 'CHEF', 'MANAGER', 'DIRECTOR'];
@@ -57,6 +58,7 @@ export async function update(req, res) {
   const target = await loadTarget(req);
   const data = { ...req.body };
   if (data.role && req.user.role !== 'DIRECTOR') delete data.role;
+  if (data.phone !== undefined || data.role !== undefined || data.isActive !== undefined) assertNotLockedDemo(target);
   if (data.phone && data.phone !== target.phone && (await prisma.user.findUnique({ where: { phone: data.phone } }))) throw conflict('Bu raqam band');
   if (target.id === req.user.id && data.isActive === false) throw forbidden("O'zingizni o'chira olmaysiz");
   const user = await prisma.user.update({ where: { id: target.id }, data });
@@ -66,6 +68,7 @@ export async function update(req, res) {
 
 export async function resetPassword(req, res) {
   const target = await loadTarget(req);
+  assertNotLockedDemo(target);
   const password = tempPassword();
   await prisma.user.update({ where: { id: target.id }, data: { passwordHash: await bcrypt.hash(password, 10) } });
   await logAudit(req.user.id, 'STAFF_PASSWORD_RESET', 'User', target.id);

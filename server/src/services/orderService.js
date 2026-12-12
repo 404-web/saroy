@@ -155,7 +155,8 @@ export async function startCooking(id, by) {
     return tx.order.update({ where: { id }, data: { status: 'COOKING', chefId: by.id, cookingStartedAt: new Date() } });
   });
   const full = await finish(updated, order.status, by, 'ORDER_COOKING_STARTED');
-  await consumeForOrder(full, by);
+  // Cooking has already started; a warehouse hiccup must not turn the chef's action into an error.
+  await consumeForOrder(full, by).catch((err) => console.error('[inventory] consume failed', full.code, err));
   return full;
 }
 

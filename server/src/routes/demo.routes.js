@@ -7,6 +7,7 @@ import { requireAuth, signToken, cookieOptions } from '../middleware/auth.js';
 import { requireRole } from '../middleware/requireRole.js';
 import { logAudit } from '../services/auditService.js';
 import * as sim from '../services/demoSimulator.js';
+import { demoLockOn } from '../utils/demoLock.js';
 
 const r = Router();
 const simOnly = (_req, _res, next) => (config.simulationMode ? next() : next(forbidden('Simulyatsiya rejimi o\'chirilgan')));
@@ -22,7 +23,7 @@ const PANEL_USERS = [
   { role: 'CUSTOMER', host: 'mijoz', phone: '+998900000010', path: '/menyu' },
 ];
 
-r.get('/status', ...dir, (_req, res) => res.json(sim.status()));
+r.get('/status', ...dir, (_req, res) => res.json({ ...sim.status(), locked: demoLockOn() }));
 r.post('/start', ...dir, ah(async (req, res) => {
   const s = await sim.start({ autoStaff: Boolean(req.body?.autoStaff) });
   await logAudit(req.user.id, 'DEMO_START', 'Demo', null, { autoStaff: s.autoStaff });
@@ -34,6 +35,8 @@ r.post('/stop', ...dir, ah(async (req, res) => {
   res.json(s);
 }));
 r.post('/reset', ...dir, ah(async (req, res) => {
+  // Public demo: a visitor signed in as the demo director must not wipe real data.
+  if (demoLockOn()) throw forbidden("Ochiq demoda ma'lumotlarni o'chirish yopilgan");
   sim.stop();
   const { runSeed } = await import('../../prisma/seed.js');
   await runSeed({ quiet: true });

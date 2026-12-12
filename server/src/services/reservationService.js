@@ -37,9 +37,20 @@ function emitRes(r) {
   emitTo(['role:MANAGER', 'role:DIRECTOR', 'role:WAITER', r.customerId && `user:${r.customerId}`], 'reservation:updated', { reservation: r });
 }
 
+// Code follows the highest existing one; a concurrent booking that takes the same code is retried.
 async function nextCode() {
-  const count = await prisma.reservation.count();
-  return `B-${String(count + 1).padStart(4, '0')}`;
+  const last = await prisma.reservation.findFirst({ orderBy: { id: 'desc' }, select: { code: true } });
+  const n = Number(last?.code?.slice(2)) || 0;
+  return `B-${String(n + 1).padStart(4, '0')}`;
+}
+async function createWithCode(data) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await prisma.reservation.create({ data: { ...data, code: await nextCode() }, include: resInclude });
+    } catch (e) {
+      if (e?.code !== 'P2002' || attempt >= 4) throw e;
+    }
+  }
 }
 
 // Validates working hours / lead time; `startsAt` is an absolute instant.
@@ -90,17 +101,13 @@ export async function create(user, data) {
   if (data.guests > maxSeats) throw badRequest(`Eng katta stol ${maxSeats} kishilik — katta tadbir uchun qo'ng'iroq qiling`);
   if ((await capacityAt(startsAt, data.guests)) <= 0) throw conflict("Bu vaqtga bo'sh stol qolmadi — boshqa vaqtni tanlang");
   const isCustomer = user?.role === 'CUSTOMER';
-  const r = await prisma.reservation.create({
-    data: {
-      code: await nextCode(),
-      customerId: isCustomer ? user.id : null,
-      guestName: data.guestName,
-      phone: data.phone,
-      guests: data.guests,
-      startsAt,
-      note: data.note ?? null,
-    },
-    include: resInclude,
+  const r = await createWithCode({
+    customerId: isCustomer ? user.id : null,
+    guestName: data.guestName,
+    phone: data.phone,
+    guests: data.guests,
+    startsAt,
+    note: data.note ?? null,
   });
   emitRes(r);
   await logAudit(user?.id, 'RESERVATION_CREATED', 'Reservation', r.id, { code: r.code });

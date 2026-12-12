@@ -6,6 +6,7 @@ import { signToken, cookieOptions } from '../middleware/auth.js';
 import { logAudit } from '../services/auditService.js';
 import { notifyRole } from '../services/notificationService.js';
 import { emitTo } from '../socket/emit.js';
+import { assertNotLockedDemo } from '../utils/demoLock.js';
 
 export const publicUser = (u) => ({
   id: u.id, fullName: u.fullName, phone: u.phone, role: u.role, avatarUrl: u.avatarUrl, hiredAt: u.hiredAt, createdAt: u.createdAt,
@@ -53,6 +54,7 @@ export async function updateMe(req, res) {
 }
 
 export async function changePassword(req, res) {
+  assertNotLockedDemo(req.user);
   const { oldPassword, newPassword } = req.body;
   if (!(await bcrypt.compare(oldPassword, req.user.passwordHash))) throw new HttpError(400, "Joriy parol noto'g'ri", 'VALIDATION');
   await prisma.user.update({ where: { id: req.user.id }, data: { passwordHash: await bcrypt.hash(newPassword, 10) } });

@@ -85,7 +85,7 @@ export default function PresentationPage() {
             </ul>
           )}
           <div className="mt-auto border-t border-saroy-line pt-4">
-            <Button variant="ghost" icon={RotateCcw} className="text-[#E58C76]" onClick={() => setConfirm(true)}>Ma'lumotlarni qayta tiklash</Button>
+            {!st?.locked && <Button variant="ghost" icon={RotateCcw} className="text-[#E58C76]" onClick={() => setConfirm(true)}>Ma'lumotlarni qayta tiklash</Button>}
           </div>
         </div>
         <div className="card p-6">

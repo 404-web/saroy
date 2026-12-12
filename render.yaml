@@ -19,6 +19,9 @@ services:
         generateValue: true
       - key: SIMULATION_MODE
         value: "true"
+      # Public demo: demo accounts can't be broken and "reset all data" is disabled.
+      - key: DEMO_LOCK
+        value: "true"
       - key: DATABASE_URL
         fromDatabase:
           name: saroy-db
