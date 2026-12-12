@@ -25,5 +25,9 @@ Har qator: nima + nega.
 21. **Avtomatik stop-list faqat o'zi to'xtatgan taomni qaytaradi** (`autoStopped` bayrog'i) — oshpaz qo'lda to'xtatgan taomni kirim qaytarib yubormasligi uchun.
 22. **Tannarx narxlari ulgurji bozor narxiga yaqin** olingan (o'rtacha food-cost ≈ 24%), restoranlar uchun odatiy 25–35% oralig'iga mos.
 23. **60 kunlik tarix ombordan ayirmaydi** — tarix servislar orqali emas, to'g'ridan-to'g'ri yoziladi; ombor tarixdan keyin to'ldiriladi, shuning uchun boshlang'ich qoldiq realistik.
-24. **Production: bitta Render servisi** — Vercel serverless'da Socket.io ulanishi va SQLite fayli saqlanmaydi. Demo baza har startda qayta seed qilinadi (bepul instansiya uxlab qolib qayta turadi). `trust proxy = 1` (rate-limit haqiqiy IP bo'yicha), `JWT_SECRET` standart qiymat bilan production'da ishga tushmaydi.
+24. **Production: Render servisi + Render Postgres** — Vercel serverless'da Socket.io ulanishi va SQLite fayli saqlanmaydi; bepul Render diski ham vaqtinchalik, shuning uchun ma'lumot Postgres'da. `trust proxy = 1`, `JWT_SECRET` standart qiymat bilan production'da ishga tushmaydi.
 25. **Noto'g'ri ID (masalan `/api/orders/abc`) → 400**, 500 emas — errorHandler Prisma validatsiya xatosini mijoz xatosi deb qaytaradi.
+26. **Bitta sxema, ikki baza** — `schema.prisma` (SQLite: dev va testlar) yagona manba; `scripts/pg-schema.js` build vaqtida provider'ni `postgresql` ga almashtirib `schema.pg.prisma` yozadi. Kod ikkalasida bir xil: raw SQL identifikatorlari qo'shtirnoqda, menyu qidiruvi Postgres'da `mode: insensitive`.
+27. **Production'da seed faqat bo'sh bazaga** (`seed.js --if-empty`) — haqiqiy ma'lumot hech qachon avtomatik o'chirilmaydi. Direktordagi "Ma'lumotlarni qayta tiklash" tugmasi qoladi (tasdiq dialogi bilan).
+28. **Yangi mijoz** — ro'yxatdan o'tganda menejer va direktorga bildirishnoma + jonli lenta; direktor panelida "Mijozlar · jami N" kartasi (davr bo'yicha yangi mijozlar va o'zgarish %).
+

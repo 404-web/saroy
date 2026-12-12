@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { Clock, PanelRightClose, PanelRightOpen, Receipt, Star, Wallet, ShoppingBag } from 'lucide-react';
+import { Clock, PanelRightClose, PanelRightOpen, Receipt, Star, Wallet, ShoppingBag, UserPlus } from 'lucide-react';
 import VideoBackground from '../../components/media/VideoBackground';
 import StatCard from '../../components/ui/StatCard';
 import SegmentedControl from '../../components/ui/SegmentedControl';
@@ -56,12 +56,13 @@ export default function DirectorDashboard() {
       <div className="flex gap-6 p-4 md:p-6">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
           {ov.isError ? <ErrorState onRetry={ov.refetch} /> : (
-            <div className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-5 xl:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
               <StatCard icon={Wallet} label="Tushum" value={c?.revenue} format={formatSum} trend={ch?.revenue} />
               <StatCard icon={ShoppingBag} label="Buyurtmalar" value={c?.orders} trend={ch?.orders} />
               <StatCard icon={Receipt} label="O'rtacha chek" value={c?.avgCheck} format={formatSum} trend={ch?.avgCheck} />
               <StatCard icon={Star} label="O'rtacha baho" value={c?.avgRating} format={(v) => `${v.toFixed(1)} ★`} trend={ch?.avgRating} />
               <StatCard icon={Clock} label="O'rtacha xizmat vaqti" value={c?.avgServiceMinutes} format={(v) => `${v.toFixed(1)} daq`} trend={ch?.avgServiceMinutes} invertTrend />
+              <StatCard icon={UserPlus} label={`Mijozlar · jami ${c?.totalCustomers ?? 0}`} value={c?.newCustomers} format={(v) => `+${Math.round(v)} yangi`} trend={ch?.newCustomers} />
             </div>
           )}
           <div className="flex flex-col gap-6 xl:flex-row">

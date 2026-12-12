@@ -32,9 +32,15 @@ function summarize(orders) {
 
 export async function overview(period = '30d') {
   const { from, to, prevFrom, prevTo } = periodRange(period);
-  const [cur, prev] = await Promise.all([paidOrders(from, to), paidOrders(prevFrom, prevTo)]);
-  const a = summarize(cur);
-  const b = summarize(prev);
+  const customer = { role: 'CUSTOMER' };
+  const [cur, prev, totalCustomers, newCustomers, prevNewCustomers] = await Promise.all([
+    paidOrders(from, to), paidOrders(prevFrom, prevTo),
+    prisma.user.count({ where: customer }),
+    prisma.user.count({ where: { ...customer, createdAt: { gte: from, lte: to } } }),
+    prisma.user.count({ where: { ...customer, createdAt: { gte: prevFrom, lt: prevTo } } }),
+  ]);
+  const a = { ...summarize(cur), totalCustomers, newCustomers };
+  const b = { ...summarize(prev), newCustomers: prevNewCustomers };
   return {
     period,
     current: a,
@@ -45,6 +51,7 @@ export async function overview(period = '30d') {
       avgCheck: pct(a.avgCheck, b.avgCheck),
       avgRating: pct(a.avgRating ?? 0, b.avgRating ?? 0),
       avgServiceMinutes: pct(a.avgServiceMinutes ?? 0, b.avgServiceMinutes ?? 0),
+      newCustomers: pct(a.newCustomers, b.newCustomers),
     },
   };
 }

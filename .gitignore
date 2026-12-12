@@ -11,3 +11,4 @@ test-results
 server/test.db
 server/test.db-journal
 .claude/
+server/prisma/schema.pg.prisma

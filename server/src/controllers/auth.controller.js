@@ -4,6 +4,8 @@ import { config } from '../config.js';
 import { HttpError, conflict } from '../utils/httpError.js';
 import { signToken, cookieOptions } from '../middleware/auth.js';
 import { logAudit } from '../services/auditService.js';
+import { notifyRole } from '../services/notificationService.js';
+import { emitTo } from '../socket/emit.js';
 
 export const publicUser = (u) => ({
   id: u.id, fullName: u.fullName, phone: u.phone, role: u.role, avatarUrl: u.avatarUrl, hiredAt: u.hiredAt, createdAt: u.createdAt,
@@ -19,6 +21,9 @@ export async function register(req, res) {
   });
   setSession(res, user);
   await logAudit(user.id, 'REGISTER', 'User', user.id);
+  emitTo(['role:MANAGER', 'role:DIRECTOR'], 'customer:new', { customer: { id: user.id, fullName: user.fullName } });
+  const note = { type: 'SYSTEM', title: 'Yangi mijoz', body: `${user.fullName} ro'yxatdan o'tdi` };
+  await Promise.all([notifyRole('MANAGER', note), notifyRole('DIRECTOR', { ...note, link: '/direktor' })]);
   res.status(201).json({ user: publicUser(user), serverNow: Date.now() });
 }
 

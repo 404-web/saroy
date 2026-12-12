@@ -4,7 +4,7 @@
 
 Restoranning butun ish jarayonini bitta tizimda boshqaradigan veb-ilova: mijoz buyurtma beradi → menejer qabul qilib oshxonaga yuboradi va afitsant tayinlaydi → oshpaz tayyorlaydi → afitsant yetkazadi → mijoz soxta naqd yoki karta bilan to'laydi → to'lov menejerda ko'rinadi → xodimlarga avtomatik ball beriladi → direktor kim yaxshi ishlayotganini ko'radi.
 
-**Jonli demo:** https://saroy.onrender.com (bepul server — birinchi ochilish ~50 s bo'lishi mumkin)
+**Jonli demo:** https://saroy.onrender.com (bepul server — birinchi ochilish ~50 s bo'lishi mumkin; ma'lumotlar Postgres'da saqlanadi)
 
 **Muallif:** Firdavs Abdullayev — Mars IT School, frontend yo'nalishi.
 **Eslatma:** bu o'quv loyihasi. To'lovlar simulyatsiya qilinadi, haqiqiy pul yechilmaydi.
@@ -109,7 +109,7 @@ Loyiha bitta Node server sifatida ishlaydi: Express API + Socket.io + yig'ilgan 
 
 1. Yuqoridagi tugma (yoki [render.com](https://render.com) → **New → Blueprint** → shu repo).
 2. **Apply** — `render.yaml` hammasini o'zi sozlaydi (`JWT_SECRET` avtomatik yaratiladi).
-3. Har ishga tushishda demo baza qayta yaratiladi va to'ldiriladi — taqdimot doim toza ma'lumot bilan ochiladi.
+3. Production bazasi — **Render Postgres** (doimiy). Demo ma'lumot faqat baza bo'sh bo'lganda bir marta yoziladi; keyin yangi mijozlar, buyurtmalar, bronlar va ombor harakatlari to'planib boradi.
 
 Lokal production sinovi: `NODE_ENV=production PORT=4100 JWT_SECRET=<uzun-sir> npm start` (avval `npm run build`).
 
@@ -125,7 +125,7 @@ Barcha rasmlar: [`screenshots/`](screenshots).
 
 ## Sifat tekshiruvi
 
-- `npm test` — 40 ta backend test (auth, ruxsatlar, buyurtma oqimi, to'lov, ballar, bronlar, ombor) — hammasi yashil.
+- `npm test` — 42 ta backend test (SQLite; `TEST_DATABASE_URL=postgresql://…` bilan xuddi shu testlar Postgres'da ham o'tadi) (auth, ruxsatlar, buyurtma oqimi, to'lov, ballar, bronlar, ombor) — hammasi yashil.
 - `node scripts/smoke.mjs` — 5 rol demo kirish orqali, 403 sahifalar, real-vaqt (mijoz buyurtmasi menejer ekranida reload'siz chiqishi), 25 skrinshot, console xatolari = 0.
 - Lighthouse natijalari hali o'lchanmagan.
 

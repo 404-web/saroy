@@ -9,7 +9,8 @@
     "reset": "node scripts/with-env.js npx prisma db push --skip-generate && node prisma/seed.js",
     "postinstall": "node scripts/with-env.js npx prisma generate",
     "test": "vitest run",
-    "start:prod": "node scripts/with-env.js npx prisma db push --skip-generate && node prisma/seed.js && node src/index.js"
+    "start:prod": "prisma db push --skip-generate --schema prisma/schema.pg.prisma && node prisma/seed.js --if-empty && node src/index.js",
+    "build:pg": "node scripts/pg-schema.js && prisma generate --schema prisma/schema.pg.prisma"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",

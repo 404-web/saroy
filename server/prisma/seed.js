@@ -4,7 +4,9 @@ import { nanoid } from 'nanoid';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../src/db.js';
+import { config } from '../src/config.js';
 import { codeFromNumber } from '../src/utils/orderCode.js';
 import { serviceFeeFor } from '../src/utils/money.js';
 import * as points from '../src/services/pointsService.js';
@@ -21,6 +23,12 @@ const PUBLIC = path.resolve(here, '../../client/public');
 const mediaIf = (rel) => (existsSync(path.join(PUBLIC, rel)) ? `/${rel.replace(/\\/g, '/')}` : null);
 
 async function wipe() {
+  if (config.isPostgres) {
+    // Postgres: one statement, ids restart from 1 so demo links stay stable.
+    const tables = Prisma.dmmf.datamodel.models.map((m) => `"${m.dbName ?? m.name}"`);
+    await prisma.$executeRawUnsafe(`TRUNCATE ${tables.join(', ')} RESTART IDENTITY CASCADE`);
+    return;
+  }
   // Child tables first.
   await prisma.$transaction([
     prisma.stockMovement.deleteMany(),
@@ -386,7 +394,15 @@ export async function runSeed({ quiet = false } = {}) {
 }
 
 // CLI entry (`node prisma/seed.js`)
+// `--if-empty` (production start): seed only a fresh database, never wipe real data.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const ifEmpty = process.argv.includes('--if-empty');
+  const users = ifEmpty ? await prisma.user.count() : 0;
+  if (ifEmpty && users > 0) {
+    console.log(`Saroy: baza bo'sh emas (${users} foydalanuvchi) — seed o'tkazib yuborildi`);
+    await prisma.$disconnect();
+    process.exit(0);
+  }
   console.log('Saroy: seed boshlandi…');
   runSeed()
     .then(() => prisma.$disconnect())

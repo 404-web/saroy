@@ -9,6 +9,8 @@ export const config = {
   isTest: process.env.NODE_ENV === 'test',
   cookieName: 'saroy_token',
   timezone: 'Asia/Tashkent',
+  // Production uses Postgres (persistent); dev/tests use a SQLite file.
+  isPostgres: /^postgres(ql)?:/.test(process.env.DATABASE_URL ?? ''),
 };
 
 export const ROLES = ['CUSTOMER', 'WAITER', 'CHEF', 'MANAGER', 'DIRECTOR'];

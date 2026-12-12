@@ -131,6 +131,11 @@ export const socketMiddleware = (store) => {
         toast.success(`Bron tasdiqlandi: ${reservation.table?.number}-stol`);
       }
     });
+    socket.on('customer:new', ({ customer }) => {
+      inv(['Analytics']);
+      if (role() === 'MANAGER' || role() === 'DIRECTOR') toast(`Yangi mijoz: ${customer.fullName}`);
+      feed('order', `${customer.fullName} — yangi mijoz ro'yxatdan o'tdi`);
+    });
     socket.on('inventory:updated', () => inv(['Inventory']));
     socket.on('demo:status', () => inv(['Demo']));
   }

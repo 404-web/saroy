@@ -1,13 +1,13 @@
-# Render Blueprint — one Node service: Express API + Socket.io + built React client, SQLite demo DB.
-# The demo database is recreated and re-seeded on every start (free instances sleep and restart),
-# so the live demo always opens with fresh, realistic data.
+# Render Blueprint — one Node service (Express API + Socket.io + built React client) + Postgres.
+# Data is persistent: the database is seeded only once (when empty); new customers, orders,
+# reservations and stock movements accumulate like in a real restaurant.
 services:
   - type: web
     name: saroy
     runtime: node
     plan: free
     region: frankfurt
-    buildCommand: npm install --include=dev && npm run build
+    buildCommand: npm install --include=dev && npm run build && npm run build:pg -w server
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -17,7 +17,16 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
-      - key: DATABASE_URL
-        value: file:./prod.db
       - key: SIMULATION_MODE
         value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: saroy-db
+          property: connectionString
+
+databases:
+  - name: saroy-db
+    plan: free
+    region: frankfurt
+    databaseName: saroy
+    user: saroy

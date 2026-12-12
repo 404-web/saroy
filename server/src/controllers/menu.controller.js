@@ -1,5 +1,5 @@
 import { prisma } from '../db.js';
-import { STAFF_ROLES } from '../config.js';
+import { STAFF_ROLES, config } from '../config.js';
 import { notFound, conflict } from '../utils/httpError.js';
 import { emitTo } from '../socket/emit.js';
 import { logAudit } from '../services/auditService.js';
@@ -34,7 +34,9 @@ export async function listMenu(req, res) {
   const where = {};
   if (category) where.category = { slug: category };
   if (popular) where.isPopular = true;
-  if (search) where.OR = [{ name: { contains: search } }, { description: { contains: search } }];
+  // SQLite LIKE is case-insensitive already; Postgres needs mode: insensitive (not supported on SQLite).
+  const ci = config.isPostgres ? { mode: 'insensitive' } : {};
+  if (search) where.OR = [{ name: { contains: search, ...ci } }, { description: { contains: search, ...ci } }];
   const items = await prisma.menuItem.findMany({
     where,
     include: { category: { select: { id: true, name: true, slug: true } } },
@@ -48,10 +50,10 @@ export async function getMenuItem(req, res) {
   if (!item) throw notFound('Taom topilmadi');
   // "Often ordered together": top co-ordered dishes from history.
   const together = await prisma.$queryRaw`
-    SELECT oi2.menuItemId AS id, SUM(oi2.quantity) AS qty
-    FROM OrderItem oi1 JOIN OrderItem oi2 ON oi1.orderId = oi2.orderId AND oi2.menuItemId <> oi1.menuItemId
-    WHERE oi1.menuItemId = ${item.id}
-    GROUP BY oi2.menuItemId ORDER BY qty DESC LIMIT 6`;
+    SELECT oi2."menuItemId" AS id, SUM(oi2.quantity) AS qty
+    FROM "OrderItem" oi1 JOIN "OrderItem" oi2 ON oi1."orderId" = oi2."orderId" AND oi2."menuItemId" <> oi1."menuItemId"
+    WHERE oi1."menuItemId" = ${item.id}
+    GROUP BY oi2."menuItemId" ORDER BY qty DESC LIMIT 6`;
   const ids = together.map((t) => Number(t.id));
   const suggestions = (await prisma.menuItem.findMany({ where: { id: { in: ids }, isAvailable: true } }))
     .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)).slice(0, 3);
