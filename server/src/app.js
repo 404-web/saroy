@@ -68,6 +68,8 @@ export function createApp() {
   const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
   if (existsSync(dist)) {
     app.use(express.static(dist));
+    // A missing build file must 404 — serving index.html as JS breaks lazy pages after a deploy.
+    app.get('/assets/*', (_req, res) => res.status(404).end());
     app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
   }
 
