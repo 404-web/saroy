@@ -1,5 +1,6 @@
 import { api } from '../../app/api';
 import { setSession, clearSession } from './authSlice';
+import { resetCart } from '../cart/cartSlice';
 
 const syncSession = async (_arg, { dispatch, queryFulfilled }) => {
   try {
@@ -29,6 +30,7 @@ export const authApi = api.injectEndpoints({
       async onQueryStarted(_a, { dispatch, queryFulfilled }) {
         await queryFulfilled.catch(() => {});
         dispatch(clearSession());
+        dispatch(resetCart());
         dispatch(api.util.resetApiState());
       },
     }),
