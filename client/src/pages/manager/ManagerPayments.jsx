@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Banknote, CreditCard, Download, Receipt, Wallet } from 'lucide-react';
+import { Banknote, CreditCard, Download, Receipt, Wallet, HandHeart } from 'lucide-react';
 import clsx from 'clsx';
 import StatCard from '../../components/ui/StatCard';
 import Table from '../../components/ui/Table';
@@ -53,17 +53,19 @@ export default function ManagerPayments() {
     { key: 'table', header: 'Stol', render: (p) => (p.order.table ? `${p.order.table.number}-stol` : 'Olib ketish') },
     { key: 'method', header: 'Usul', render: (p) => (p.method === 'CASH' ? <Badge tone="olive" icon={Banknote}>Naqd</Badge> : <Badge tone="sky" icon={CreditCard}>Karta · {p.cardType} •••• {p.cardLast4}</Badge>) },
     { key: 'amount', header: 'Summa', align: 'right', render: (p) => <b>{formatSum(p.amount)}</b> },
+    { key: 'tip', header: 'Choy puli', align: 'right', render: (p) => (p.tip > 0 ? <span className="text-saroy-gold">{formatSum(p.tip)}</span> : <span className="text-saroy-muted">—</span>) },
     { key: 'by', header: 'Qabul qildi', render: (p) => p.receivedBy?.fullName ?? <span className="text-saroy-muted">Mijoz (onlayn)</span> },
     { key: 'receipt', header: 'Chek', render: (p) => <Link to={`/chek/${p.orderId}`} aria-label={`${p.order.code} cheki`} className="inline-flex rounded p-1.5 text-saroy-gold hover:bg-white/5"><Receipt className="h-4 w-4" /></Link> },
   ];
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard icon={Wallet} label="Jami" value={s?.total ?? 0} format={formatSum} />
         <StatCard icon={Banknote} label="Naqd" value={s?.cash ?? 0} format={formatSum} />
         <StatCard icon={CreditCard} label="Karta" value={s?.card ?? 0} format={formatSum} />
         <StatCard icon={Receipt} label="To'lovlar soni" value={s?.count ?? 0} />
+        <StatCard icon={HandHeart} label="Choy puli (afitsantlarga)" value={s?.tips ?? 0} format={formatSum} />
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <SegmentedControl label="Davr" value={preset} onChange={setPreset} options={[{ value: 'today', label: 'Bugun' }, { value: 'yesterday', label: 'Kecha' }, { value: '7d', label: '7 kun' }, { value: 'month', label: 'Oy' }, { value: 'custom', label: 'Tanlash' }]} />

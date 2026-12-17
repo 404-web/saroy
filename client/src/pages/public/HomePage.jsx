@@ -10,6 +10,7 @@ import SectionTitle from '../../components/ui/SectionTitle';
 import { SkeletonGrid } from '../../components/ui/Skeleton';
 import { Star8 } from '../../components/layout/Logo';
 import DishCard from '../../components/menu/DishCard';
+import { useSettings } from '../../features/settings/settingsApi';
 import DishModal from '../../components/menu/DishModal';
 import HomeStats from './home/HomeStats';
 import HowItWorks from './home/HowItWorks';
@@ -20,6 +21,7 @@ import { M } from '../../utils/media';
 import { uz } from '../../locales/uz';
 
 export default function HomePage() {
+  const s = useSettings();
   useDocumentTitle(uz.nav.home);
   const { data: menu = [], isLoading } = useMenuQuery({});
   const { data: categories = [] } = useCategoriesQuery();
@@ -34,8 +36,8 @@ export default function HomePage() {
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="flex flex-col items-center gap-5">
             <span className="caption tracking-[0.3em]">{uz.home.caption}</span>
             <Star8 className="h-10 w-10 text-saroy-gold" />
-            <h1 className="font-display text-display-sm tracking-[0.12em] md:text-display">{uz.brand.name}</h1>
-            <p className="max-w-xl font-display text-xl italic text-saroy-goldLt md:text-2xl">{uz.brand.slogan}</p>
+            <h1 className="font-display text-display-sm tracking-[0.12em] md:text-display">{s.restaurantName}</h1>
+            <p className="max-w-xl font-display text-xl italic text-saroy-goldLt md:text-2xl">{s.slogan}</p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               <Link to="/menyu"><Button size="lg" iconRight={ArrowRight}>{uz.home.toMenu}</Button></Link>
               <a href="#qanday-ishlaydi"><Button size="lg" variant="secondary" icon={QrCode}>{uz.home.qr}</Button></a>
@@ -133,8 +135,8 @@ export default function HomePage() {
         <SectionTitle caption="Bizni toping" title={uz.home.locationTitle} />
         <div className="flex flex-col gap-6 lg:flex-row">
           <div className="card flex flex-col gap-5 p-7 lg:w-[400px]">
-            <p className="flex items-start gap-3"><MapPin className="mt-1 h-5 w-5 shrink-0 text-saroy-gold" />{uz.brand.address}</p>
-            <a href={uz.brand.phoneHref} className="flex items-center gap-3 hover:text-saroy-gold"><Phone className="h-5 w-5 text-saroy-gold" />{uz.brand.phone}</a>
+            <p className="flex items-start gap-3"><MapPin className="mt-1 h-5 w-5 shrink-0 text-saroy-gold" />{s.address}</p>
+            <a href={`tel:${s.phone.replace(/[^\d+]/g, '')}`} className="flex items-center gap-3 hover:text-saroy-gold"><Phone className="h-5 w-5 text-saroy-gold" />{s.phone}</a>
             <p className="flex items-center gap-3"><Clock className="h-5 w-5 text-saroy-gold" />{uz.brand.hours}</p>
             <a href="https://www.google.com/maps/search/?api=1&query=Amir+Temur+ko'chasi+108+Toshkent" target="_blank" rel="noopener noreferrer" className="mt-auto">
               <Button full icon={Navigation}>{uz.home.directions}</Button>

@@ -50,6 +50,8 @@ const ManagerStaff = L(() => import('./pages/manager/ManagerStaff'));
 const ManagerReservations = L(() => import('./pages/manager/ManagerReservations'));
 const ManagerInventory = L(() => import('./pages/manager/ManagerInventory'));
 const ManagerShiftReport = L(() => import('./pages/manager/ManagerShiftReport'));
+const ManagerPromos = L(() => import('./pages/manager/ManagerPromos'));
+const DirectorSettings = L(() => import('./pages/director/DirectorSettings'));
 const DirectorDashboard = L(() => import('./pages/director/DirectorDashboard'));
 const DirectorRanking = L(() => import('./pages/director/DirectorRanking'));
 const DirectorStaff = L(() => import('./pages/director/DirectorStaff'));
@@ -124,6 +126,7 @@ export default function App() {
             <Route path="ombor" element={<ManagerInventory />} />
             <Route path="xodimlar" element={<ManagerStaff />} />
             <Route path="hisobot" element={<ManagerShiftReport />} />
+            <Route path="promokodlar" element={<ManagerPromos />} />
           </Route>
         </Route>
         <Route element={<RequireRole roles={['DIRECTOR']} />}>
@@ -135,6 +138,7 @@ export default function App() {
             <Route path="vakansiyalar" element={<DirectorVacancies />} />
             <Route path="nomzodlar" element={<DirectorCandidates />} />
             <Route path="audit" element={<DirectorAudit />} />
+            <Route path="sozlamalar" element={<DirectorSettings />} />
             <Route path="taqdimot" element={<PresentationPage />} />
           </Route>
         </Route>

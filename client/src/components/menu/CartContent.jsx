@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, LogIn, ShoppingBag, Store, Utensils } from 'lucide-react';
 import toast from 'react-hot-toast';
 import CartItem from './CartItem';
+import PromoField from './PromoField';
 import Button from '../ui/Button';
 import SegmentedControl from '../ui/SegmentedControl';
 import Select from '../ui/Select';
@@ -17,6 +18,7 @@ import { errMsg } from '../../app/api';
 import { formatSum } from '../../utils/formatSum';
 import { ZONES } from './zones';
 import { uz } from '../../locales/uz';
+import { useSettings } from '../../features/settings/settingsApi';
 
 export default function CartContent() {
   const dispatch = useDispatch();
@@ -25,7 +27,10 @@ export default function CartContent() {
   const cart = useSelector((s) => s.cart);
   const user = useSelector((s) => s.auth.user);
   const subtotal = useSelector(cartSubtotal);
-  const fee = serviceFee(subtotal, cart.type);
+  const { serviceFeePercent } = useSettings();
+  const [promo, setPromo] = useState(null);
+  const discount = promo?.discount ?? 0;
+  const fee = serviceFee(subtotal - discount, cart.type, serviceFeePercent);
   const { data: free = [] } = useFreeTablesQuery();
   const [createOrder, { isLoading }] = useCreateOrderMutation();
   const [done, setDone] = useState(null);
@@ -56,7 +61,9 @@ export default function CartContent() {
         items: cart.items.map((i) => ({ menuItemId: i.id, quantity: i.quantity, note: i.note || null })),
         note: cart.note || null,
         fromQr: Boolean(cart.table?.fromQr),
+        promoCode: promo?.code ?? null,
       }).unwrap();
+      setPromo(null);
       setDone(order);
       dispatch(clearCart());
       dispatch(setTable(null));
@@ -104,10 +111,12 @@ export default function CartContent() {
         </Select>
       )}
       <Textarea label={uz.cart.generalNote} value={cart.note} onChange={(e) => dispatch(setNote(e.target.value))} maxLength={200} rows={2} />
+      {canOrder && <PromoField subtotal={subtotal} applied={promo} onChange={setPromo} />}
       <dl className="flex flex-col gap-2 rounded-card border border-saroy-line bg-saroy-wood/40 p-4 text-sm">
         <div className="flex justify-between"><dt className="text-saroy-muted">{uz.cart.dishes}</dt><dd className="tabular">{formatSum(subtotal)}</dd></div>
-        {cart.type === 'DINE_IN' && <div className="flex justify-between"><dt className="text-saroy-muted">{uz.cart.serviceFee}</dt><dd className="tabular">{formatSum(fee)}</dd></div>}
-        <div className="flex justify-between border-t border-saroy-line pt-2 text-lg font-semibold"><dt>{uz.cart.total}</dt><dd className="text-saroy-gold tabular">{formatSum(subtotal + fee)}</dd></div>
+        {discount > 0 && <div className="flex justify-between text-saroy-gold"><dt>Chegirma ({promo.code})</dt><dd className="tabular">−{formatSum(discount)}</dd></div>}
+        {cart.type === 'DINE_IN' && fee > 0 && <div className="flex justify-between"><dt className="text-saroy-muted">{uz.cart.serviceFee} ({serviceFeePercent}%)</dt><dd className="tabular">{formatSum(fee)}</dd></div>}
+        <div className="flex justify-between border-t border-saroy-line pt-2 text-lg font-semibold"><dt>{uz.cart.total}</dt><dd className="text-saroy-gold tabular">{formatSum(subtotal - discount + fee)}</dd></div>
       </dl>
       {canOrder ? (
         <Button size="lg" full icon={ShoppingBag} loading={isLoading} onClick={submit}>{uz.cart.order}</Button>

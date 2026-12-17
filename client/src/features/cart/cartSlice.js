@@ -68,7 +68,8 @@ export const persistCart = (state) => {
 export const cartCount = (s) => s.cart.items.reduce((a, i) => a + i.quantity, 0);
 export const cartSubtotal = (s) => s.cart.items.reduce((a, i) => a + i.quantity * i.price, 0);
 export const cartQtyFor = (s, id) => s.cart.items.filter((i) => i.id === id).reduce((a, i) => a + i.quantity, 0);
-export const serviceFee = (subtotal, type) => (type === 'DINE_IN' ? Math.round((subtotal * 10) / 100 / 100) * 100 : 0);
+// Same rounding as the server (to 100 so'm); percent comes from the restaurant settings.
+export const serviceFee = (subtotal, type, percent = 10) => (type === 'DINE_IN' ? Math.round((subtotal * percent) / 100 / 100) * 100 : 0);
 
 export const { addItem, setQuantity, removeItem, clearCart, resetCart, setType, setTable, setNote, openDrawer, closeDrawer, syncWithMenu } = cartSlice.actions;
 export default cartSlice.reducer;

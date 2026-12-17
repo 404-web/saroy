@@ -146,7 +146,7 @@ export const uz = {
     loginNeededText: 'Savatingiz saqlanib qoladi.',
     generalNote: 'Buyurtmaga izoh',
     dishes: 'Taomlar',
-    serviceFee: 'Xizmat haqi (10%)',
+    serviceFee: 'Xizmat haqi',
     total: 'Jami',
     order: 'Buyurtma berish',
     success: 'Buyurtmangiz menejerga yuborildi',
@@ -233,7 +233,7 @@ export const uz = {
     toReceipt: "Chekni ko'rish",
     holderPh: 'ISM FAMILIYA',
   },
-  receipt: { title: 'Chek', no: 'Chek №', waiter: 'Afitsant', chef: 'Oshpaz', subtotal: 'Taomlar', fee: 'Xizmat haqi 10%', total: 'JAMI', method: "To'lov usuli", given: 'Berildi', change: 'Qaytim', thanks: 'Rahmat! Yana kutib qolamiz.', home: 'Bosh sahifa' },
+  receipt: { title: 'Chek', no: 'Chek №', waiter: 'Afitsant', chef: 'Oshpaz', subtotal: 'Taomlar', fee: 'Xizmat haqi', discount: 'Chegirma', tip: 'Choy puli', total: 'JAMI', method: "To'lov usuli", given: 'Berildi', change: 'Qaytim', thanks: 'Rahmat! Yana kutib qolamiz.', home: 'Bosh sahifa' },
   careers: {
     title: 'Saroy jamoasiga qo\'shiling',
     subtitle: "Mehmondo'stlikni kasb qilib olganlar uchun — barqaror ish, do'stona jamoa va o'sish imkoniyati.",

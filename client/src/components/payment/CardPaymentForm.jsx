@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import TipPicker from './TipPicker';
 import { CreditCard, Lock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import clsx from 'clsx';
@@ -19,6 +20,7 @@ export default function CardPaymentForm({ order, onSuccess }) {
   const [shake, setShake] = useState(false);
   const [serverError, setServerError] = useState('');
   const [pay, { isLoading }] = usePayCardMutation();
+  const [tip, setTip] = useState(0);
   const type = cardType(f.number);
   const set = (k, v) => { setF((s) => ({ ...s, [k]: v })); setErrors((e) => ({ ...e, [k]: undefined })); setServerError(''); };
 
@@ -36,7 +38,7 @@ export default function CardPaymentForm({ order, onSuccess }) {
     if (Object.keys(errs).length) { fail(Object.values(errs)[0]); return; }
     const [mm, yy] = f.expiry.split('/');
     try {
-      const res = await pay({ orderId: order.id, cardNumber: f.number.replace(/\s/g, ''), holder: f.holder.trim(), expMonth: Number(mm), expYear: Number(yy), cvv: f.cvv }).unwrap();
+      const res = await pay({ orderId: order.id, cardNumber: f.number.replace(/\s/g, ''), holder: f.holder.trim(), expMonth: Number(mm), expYear: Number(yy), cvv: f.cvv, tip }).unwrap();
       playSound('cash');
       onSuccess?.(res);
     } catch (err) {
@@ -66,8 +68,9 @@ export default function CardPaymentForm({ order, onSuccess }) {
           <Input className="w-32" label={uz.payment.cvv} type="password" inputMode="numeric" autoComplete="off" placeholder="•••" maxLength={3} value={f.cvv}
             onFocus={() => setFlipped(true)} onBlur={() => setFlipped(false)} onChange={(e) => set('cvv', e.target.value.replace(/\D/g, '').slice(0, 3))} error={errors.cvv} />
         </div>
+        <TipPicker total={order.total} value={tip} onChange={setTip} waiterName={order.waiter?.fullName?.split(' ')[0]} />
         {serverError && <p role="alert" className="rounded-ctl border border-saroy-terra/50 bg-saroy-terra/10 px-4 py-3 text-sm font-medium text-[#E58C76]">{serverError}</p>}
-        <Button type="submit" size="lg" icon={Lock} loading={isLoading} full>{isLoading ? uz.payment.processing : uz.payment.payBtn(formatSum(order.total))}</Button>
+        <Button type="submit" size="lg" icon={Lock} loading={isLoading} full>{isLoading ? uz.payment.processing : uz.payment.payBtn(formatSum(order.total + tip))}</Button>
         <div className="rounded-card border border-dashed border-saroy-line p-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-saroy-muted">{uz.payment.testCards}</p>
           <ul className="flex flex-col">

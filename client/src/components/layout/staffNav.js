@@ -2,7 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import {
   Activity, BarChart3, BookOpen, Briefcase, ClipboardList, CreditCard, LayoutDashboard, Presentation, Receipt,
-  ScrollText, ShieldCheck, Trophy, Users, UtensilsCrossed, Armchair, UserSearch, CalendarClock, Package,
+  ScrollText, ShieldCheck, Trophy, Users, UtensilsCrossed, Armchair, UserSearch, CalendarClock, Package, TicketPercent, Settings2,
 } from 'lucide-react';
 import { useActiveOrdersQuery } from '../../features/orders/ordersApi';
 import { useReservationsQuery } from '../../features/reservations/reservationsApi';
@@ -26,6 +26,7 @@ export function useStaffNav(variant) {
     { to: '/menejer/stollar', label: 'Stollar', icon: Armchair },
     { to: '/menejer/bronlar', label: 'Bronlar', icon: CalendarClock, badge: pending },
     { to: '/menejer/ombor', label: 'Ombor', icon: Package, badge: low },
+    { to: '/menejer/promokodlar', label: 'Promokodlar', icon: TicketPercent },
     { to: '/menejer/xodimlar', label: 'Xodimlar', icon: Users },
     { to: '/menejer/hisobot', label: 'Smena hisoboti', icon: ClipboardList },
   ];
@@ -41,8 +42,10 @@ export function useStaffNav(variant) {
     { to: '/menejer/stollar', label: 'Stollar', icon: Armchair },
     { to: '/menejer/bronlar', label: 'Bronlar', icon: CalendarClock, badge: pending },
     { to: '/menejer/ombor', label: 'Ombor', icon: Package, badge: low },
+    { to: '/menejer/promokodlar', label: 'Promokodlar', icon: TicketPercent },
     { to: '/menejer/hisobot', label: 'Smena hisoboti', icon: BarChart3 },
-    { to: '/direktor/audit', label: 'Audit jurnali', icon: ScrollText, section: 'Tizim' },
+    { to: '/direktor/sozlamalar', label: 'Restoran sozlamalari', icon: Settings2, section: 'Tizim' },
+    { to: '/direktor/audit', label: 'Audit jurnali', icon: ScrollText },
     { to: '/direktor/taqdimot', label: 'Taqdimot rejimi', icon: Presentation },
     { to: '/loyiha-haqida', label: 'Loyiha haqida', icon: BookOpen },
   ];
@@ -51,7 +54,7 @@ export function useStaffNav(variant) {
     '/menejer': 'Jonli buyurtmalar', '/menejer/tolovlar': "To'lovlar", '/menejer/menyu': 'Menyu', '/menejer/stollar': 'Stollar', '/menejer/bronlar': 'Bronlar', '/menejer/ombor': 'Ombor',
     '/menejer/xodimlar': 'Xodimlar', '/menejer/hisobot': 'Smena hisoboti', '/direktor': 'Boshqaruv paneli', '/direktor/reyting': 'Reyting va ballar',
     '/direktor/xodimlar': 'Xodimlar', '/direktor/vakansiyalar': 'Vakansiyalar', '/direktor/nomzodlar': 'Nomzodlar', '/direktor/audit': 'Audit jurnali',
-    '/direktor/taqdimot': 'Taqdimot rejimi',
+    '/direktor/taqdimot': 'Taqdimot rejimi', '/menejer/promokodlar': 'Promokodlar', '/direktor/sozlamalar': 'Restoran sozlamalari',
   };
   const title = titles[pathname] ?? (pathname.startsWith('/direktor/xodimlar/') ? 'Xodim profili' : variant === 'director' ? 'Direktor' : 'Menejer');
   return { items, title, ShieldCheck };

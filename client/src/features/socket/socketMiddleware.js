@@ -114,6 +114,11 @@ export const socketMiddleware = (store) => {
     });
 
     socket.on('menu:updated', () => inv(['Menu', 'Categories']));
+    socket.on('settings:updated', () => inv(['Settings']));
+    socket.on('tip:new', ({ orderCode, tip }) => {
+      toast.success(`Choy puli: ${tip.toLocaleString('ru-RU').replace(/,/g, ' ')} so'm · ${orderCode}`, { icon: '🙏' });
+      inv(['Points', 'Payments']);
+    });
     socket.on('table:updated', () => inv(['Tables']));
     socket.on('notification:new', () => { store.dispatch(incUnread()); inv(['Notifications']); });
     socket.on('candidate:new', ({ candidate }) => {

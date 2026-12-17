@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
+import { useSettings } from '../../features/settings/settingsApi';
 
 export function Star8({ className }) {
   return (
@@ -19,14 +20,15 @@ const sizes = {
 
 export default function Logo({ size = 'md', to = '/', className, line = true }) {
   const s = sizes[size];
+  const { restaurantName } = useSettings();
   const inner = (
     <span className={clsx('inline-flex items-center text-saroy-gold', s.gap, className)}>
       <Star8 className={s.star} />
       <span className="flex flex-col">
-        <span className={clsx('font-display font-semibold leading-none tracking-[0.3em]', s.text)}>SAROY</span>
+        <span className={clsx('font-display font-semibold leading-none tracking-[0.3em]', s.text)}>{restaurantName.toUpperCase()}</span>
         {line && <span className="mt-1.5 h-px w-full bg-gradient-to-r from-saroy-gold via-saroy-gold/60 to-transparent" />}
       </span>
     </span>
   );
-  return to ? <Link to={to} aria-label="Saroy — bosh sahifa" className="rounded focus-visible:outline-offset-4">{inner}</Link> : inner;
+  return to ? <Link to={to} aria-label={`${restaurantName} — bosh sahifa`} className="rounded focus-visible:outline-offset-4">{inner}</Link> : inner;
 }

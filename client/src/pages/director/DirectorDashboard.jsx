@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSettings } from '../../features/settings/settingsApi';
 import { useSelector } from 'react-redux';
 import { Clock, PanelRightClose, PanelRightOpen, Receipt, Star, Wallet, ShoppingBag, UserPlus } from 'lucide-react';
 import VideoBackground from '../../components/media/VideoBackground';
@@ -28,6 +29,7 @@ function ChartCard({ title, subtitle, children, loading, className = '' }) {
 }
 
 export default function DirectorDashboard() {
+  const { restaurantName } = useSettings();
   useDocumentTitle('Boshqaruv paneli');
   const [period, setPeriod] = useState('30d');
   const [feed, setFeed] = useState(true);
@@ -46,7 +48,7 @@ export default function DirectorDashboard() {
     <div className="flex flex-col">
       <VideoBackground src={M.video('director')} poster={M.poster('director')} opacity={0.25} overlay="none" className="h-[140px] border-b border-saroy-line">
         <div className="flex h-full flex-wrap items-center justify-between gap-4 bg-gradient-to-r from-saroy-black via-saroy-black/70 to-transparent px-4 md:px-6">
-          <div><span className="caption">Saroy · Direktor</span><h2 className="font-display text-h2">Xush kelibsiz, {name}</h2></div>
+          <div><span className="caption">{restaurantName} · Direktor</span><h2 className="font-display text-h2">Xush kelibsiz, {name}</h2></div>
           <div className="flex items-center gap-2">
             <SegmentedControl label="Davr" value={period} onChange={setPeriod} options={[{ value: 'today', label: 'Bugun' }, { value: '7d', label: '7 kun' }, { value: '30d', label: '30 kun' }, { value: 'year', label: 'Yil' }]} />
             <button type="button" onClick={() => setFeed((v) => !v)} className="hidden h-11 w-11 items-center justify-center rounded-ctl border border-saroy-line hover:border-saroy-gold/50 xl:flex" aria-label={feed ? 'Jonli lentani yashirish' : 'Jonli lentani ochish'}>{feed ? <PanelRightClose className="h-5 w-5" /> : <PanelRightOpen className="h-5 w-5" />}</button>
