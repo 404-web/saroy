@@ -21,4 +21,3 @@ export const ORDER_TYPES = ['DINE_IN', 'TAKEAWAY'];
 export const TABLE_STATUSES = ['FREE', 'OCCUPIED', 'RESERVED'];
 export const ZONES = ['Asosiy zal', 'VIP xona', 'Terrasa'];
 export const CANDIDATE_STATUSES = ['NEW', 'REVIEWING', 'INTERVIEW', 'HIRED', 'REJECTED'];
-export const SERVICE_FEE_PERCENT = 10;

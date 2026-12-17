@@ -17,6 +17,7 @@ import { buildHistory } from './seed-data/history.js';
 import { ingredients, recipes } from './seed-data/inventory.js';
 import { reservations } from './seed-data/reservations.js';
 import { tz } from '../src/utils/time.js';
+import { DEFAULT_SETTINGS, clearSettingsCache } from '../src/services/settingsService.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.resolve(here, '../../client/public');
@@ -50,6 +51,7 @@ async function wipe() {
     prisma.table.deleteMany(),
     prisma.user.deleteMany(),
     prisma.setting.deleteMany(),
+    prisma.promo.deleteMany(),
   ]);
   // Reset autoincrement counters so ids are stable between seeds.
   await prisma.$executeRawUnsafe("DELETE FROM sqlite_sequence").catch(() => {});
@@ -61,10 +63,15 @@ export async function runSeed({ quiet = false } = {}) {
   await wipe();
 
   await prisma.setting.createMany({
+    data: Object.entries(DEFAULT_SETTINGS).map(([key, value]) => ({ key, value: String(value) })),
+  });
+  clearSettingsCache();
+
+  // Demo promo codes (shown on the home page and in the manager panel).
+  await prisma.promo.createMany({
     data: [
-      { key: 'serviceFeePercent', value: '10' },
-      { key: 'restaurantName', value: 'Saroy' },
-      { key: 'currency', value: "so'm" },
+      { code: 'SAROY10', kind: 'PERCENT', value: 10, minSubtotal: 0 },
+      { code: 'OILA20', kind: 'FIXED', value: 20000, minSubtotal: 150000, maxUses: 100 },
     ],
   });
 

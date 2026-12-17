@@ -1,5 +1,5 @@
 import { prisma } from '../db.js';
-import { ACTIVE_STATUSES, SERVICE_FEE_PERCENT } from '../config.js';
+import { ACTIVE_STATUSES } from '../config.js';
 import { badRequest, forbidden, notFound } from '../utils/httpError.js';
 import { serviceFeeFor, formatSum } from '../utils/money.js';
 import { nextOrderCode } from '../utils/orderCode.js';
@@ -8,6 +8,15 @@ import { logAudit } from './auditService.js';
 import { notify, notifyRole } from './notificationService.js';
 import * as points from './pointsService.js';
 import { consumeForOrder } from './inventoryService.js';
+import { getSettings } from './settingsService.js';
+import { resolvePromo, consumePromo } from './promoService.js';
+
+// Money of an order: discount comes off the food, the service fee is charged on what is left.
+export async function priceTotals(subtotal, type, discount = 0) {
+  const { serviceFeePercent } = await getSettings();
+  const serviceFee = serviceFeeFor(subtotal - discount, type, serviceFeePercent);
+  return { subtotal, discount, serviceFee, total: subtotal - discount + serviceFee };
+}
 
 const userSel = { select: { id: true, fullName: true, avatarUrl: true, role: true, phone: true } };
 
@@ -61,7 +70,7 @@ export async function priceItems(items, tx = prisma) {
 }
 
 export async function createOrder(user, data, { source } = {}) {
-  const { type, tableId, items, note, guestName } = data;
+  const { type, tableId, items, note, guestName, promoCode } = data;
   if (type === 'DINE_IN' && !tableId) throw badRequest('Stolni tanlang');
   let table = null;
   if (tableId) {
@@ -69,9 +78,11 @@ export async function createOrder(user, data, { source } = {}) {
     if (!table) throw badRequest('Stol topilmadi');
   }
   const { lines, subtotal, targetMinutes } = await priceItems(items);
-  const serviceFee = serviceFeeFor(subtotal, type, SERVICE_FEE_PERCENT);
+  const applied = promoCode ? await resolvePromo(promoCode, subtotal) : null;
+  const money = await priceTotals(subtotal, type, applied?.discount ?? 0);
   const isWaiter = user.role === 'WAITER';
   const order = await prisma.$transaction(async (tx) => {
+    if (applied) await consumePromo(applied.promo, tx);
     const code = await nextOrderCode(tx);
     return tx.order.create({
       data: {
@@ -84,9 +95,8 @@ export async function createOrder(user, data, { source } = {}) {
         tableId: type === 'DINE_IN' ? tableId : null,
         waiterId: isWaiter ? user.id : null,
         note: note || null,
-        subtotal,
-        serviceFee,
-        total: subtotal + serviceFee,
+        ...money,
+        promoCode: applied?.promo.code ?? null,
         targetMinutes,
         items: { create: lines },
       },
@@ -228,12 +238,18 @@ export async function replaceItems(id, by, items) {
   const order = await loadForAction(id);
   if (order.status !== 'NEW') throw badRequest('Faqat yangi buyurtmani tahrirlash mumkin');
   const { lines, subtotal, targetMinutes } = await priceItems(items);
-  const serviceFee = serviceFeeFor(subtotal, order.type, SERVICE_FEE_PERCENT);
+  // keep the promo the customer already used; if the new basket no longer qualifies, drop it
+  let discount = 0;
+  let promoCode = order.promoCode;
+  if (promoCode) {
+    try { discount = (await resolvePromo(promoCode, subtotal, { countUsage: false })).discount; } catch { promoCode = null; }
+  }
+  const money = await priceTotals(subtotal, order.type, discount);
   const updated = await prisma.$transaction(async (tx) => {
     await tx.orderItem.deleteMany({ where: { orderId: id } });
     return tx.order.update({
       where: { id },
-      data: { subtotal, serviceFee, total: subtotal + serviceFee, targetMinutes, items: { create: lines } },
+      data: { ...money, promoCode, targetMinutes, items: { create: lines } },
     });
   });
   return finish(updated, order.status, by, 'ORDER_EDITED');

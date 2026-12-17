@@ -10,6 +10,19 @@ const price = z.coerce.number().int().positive('Narx musbat bo\'lsin').max(10_00
 const boolish = z.preprocess((x) => (x === 'true' ? true : x === 'false' ? false : x), z.boolean());
 const optStr = (max) => z.string().trim().max(max).optional().nullable().transform((v) => v || null);
 
+// Tip: up to 1 000 000 so'm, optional (0 by default).
+const tip = z.coerce.number().int().min(0, "Choy puli manfiy bo'lmaydi").max(1_000_000, 'Choy puli juda katta').default(0);
+
+const promoSchema = z.object({
+  code: z.string().trim().regex(/^[A-Za-z0-9_-]{3,20}$/, "Kod 3–20 ta lotin harf/raqam bo'lsin"),
+  kind: z.enum(['PERCENT', 'FIXED']),
+  value: z.coerce.number().int().positive('Qiymat musbat bo\'lsin'),
+  minSubtotal: z.coerce.number().int().min(0).default(0),
+  maxUses: z.coerce.number().int().min(1).nullable().optional(),
+  validUntil: z.coerce.date().nullable().optional(),
+}).refine((p) => p.kind !== 'PERCENT' || p.value <= 50, { message: 'Foiz 1–50 oralig\'ida', path: ['value'] })
+  .refine((p) => p.kind !== 'FIXED' || p.value <= 1_000_000, { message: "Chegirma 1 000 000 so'mdan oshmasin", path: ['value'] });
+
 export const v = {
   register: z.object({ fullName: name, phone, password }),
   login: z.object({ phone, password: z.string().min(1, 'Parolni kiriting') }),
@@ -49,6 +62,7 @@ export const v = {
     note: optStr(200),
     guestName: optStr(60),
     fromQr: z.boolean().optional(),
+    promoCode: z.string().trim().max(30).optional().nullable().transform((x) => x || null),
   }),
   orderItems: z.object({
     items: z.array(z.object({ menuItemId: id, quantity: z.coerce.number().int().min(1).max(50), note: optStr(200) })).min(1),
@@ -62,7 +76,7 @@ export const v = {
     page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(20),
   }),
 
-  cash: z.object({ orderId: id, cashGiven: z.coerce.number().int().min(0).max(100_000_000) }),
+  cash: z.object({ orderId: id, cashGiven: z.coerce.number().int().min(0).max(100_000_000), tip }),
   card: z.object({
     orderId: id,
     cardNumber: z.string().trim().min(12).max(23),
@@ -70,7 +84,19 @@ export const v = {
     expMonth: z.coerce.number().int(),
     expYear: z.coerce.number().int(),
     cvv: z.string().trim(),
+    tip,
   }),
+
+  settings: z.object({
+    restaurantName: z.string().trim().min(2, 'Restoran nomini kiriting').max(40).optional(),
+    slogan: z.string().trim().max(80).optional(),
+    phone: z.string().trim().max(30).optional(),
+    address: z.string().trim().max(120).optional(),
+    serviceFeePercent: z.coerce.number().int().min(0, 'Xizmat haqi 0–25%').max(25, 'Xizmat haqi 0–25%').optional(),
+  }),
+  promoCheck: z.object({ code: z.string().trim().min(1, 'Promokodni kiriting').max(30), subtotal: z.coerce.number().int().min(0) }),
+  promo: promoSchema,
+  promoUpdate: z.object({ isActive: z.boolean().optional(), maxUses: z.coerce.number().int().min(1).nullable().optional(), validUntil: z.coerce.date().nullable().optional() }),
   paymentsQuery: z.object({
     from: z.string().optional(), to: z.string().optional(), method: z.enum(['CASH', 'CARD']).optional(),
     page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(200).default(50),

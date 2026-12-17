@@ -24,6 +24,8 @@ import auditRoutes from './routes/audit.routes.js';
 import demoRoutes from './routes/demo.routes.js';
 import reservationsRoutes from './routes/reservations.routes.js';
 import inventoryRoutes from './routes/inventory.routes.js';
+import settingsRoutes from './routes/settings.routes.js';
+import promosRoutes from './routes/promos.routes.js';
 
 export function createApp() {
   const app = express();
@@ -62,6 +64,8 @@ export function createApp() {
   app.use('/api/demo', demoRoutes);
   app.use('/api/reservations', reservationsRoutes);
   app.use('/api/inventory', inventoryRoutes);
+  app.use('/api/settings', settingsRoutes);
+  app.use('/api/promos', promosRoutes);
   app.use('/api', notFoundHandler);
 
   // Production: serve the built client from the same origin.

@@ -78,19 +78,24 @@ async function complete(order, payment, by) {
     await notify(full.customerId, { type: 'PAYMENT', title: "To'lov qabul qilindi", body: `${order.code} · ${formatSum(payment.amount)}`, link: `/chek/${order.id}` });
   }
   await points.onPaid(full, payment);
+  if (payment.tip > 0 && full.waiterId) {
+    await notify(full.waiterId, { type: 'PAYMENT', title: 'Choy puli 🙏', body: `${order.code} · ${formatSum(payment.tip)}`, link: '/afitsant/ballarim' });
+    emitTo([`user:${full.waiterId}`], 'tip:new', { orderCode: order.code, tip: payment.tip });
+  }
   return full;
 }
 
-export async function payCash(user, { orderId, cashGiven }) {
+export async function payCash(user, { orderId, cashGiven, tip = 0 }) {
   const order = await getOrderFull(orderId);
   if (!order) throw notFound('Buyurtma topilmadi');
   assertPayer(order, user);
   if (order.payment) throw badRequest("Bu buyurtma allaqachon to'langan");
   if (order.status !== 'SERVED') throw badRequest("Naqd to'lov faqat taom yetkazilgandan keyin");
-  if (cashGiven < order.total) throw badRequest(`Yetarli emas: ${formatSum(order.total - cashGiven)}`);
+  const due = order.total + tip;
+  if (cashGiven < due) throw badRequest(`Yetarli emas: ${formatSum(due - cashGiven)}`);
   const payment = await prisma.payment.create({
     data: {
-      orderId, method: 'CASH', amount: order.total, cashGiven, change: cashGiven - order.total,
+      orderId, method: 'CASH', amount: order.total, tip, cashGiven, change: cashGiven - due,
       status: 'SUCCESS', receivedById: user.id,
     },
   });
@@ -99,7 +104,7 @@ export async function payCash(user, { orderId, cashGiven }) {
   return { payment, order: full };
 }
 
-export async function payCard(user, { orderId, cardNumber, holder, expMonth, expYear, cvv }) {
+export async function payCard(user, { orderId, cardNumber, holder, expMonth, expYear, cvv, tip = 0 }) {
   const order = await getOrderFull(orderId);
   if (!order) throw notFound('Buyurtma topilmadi');
   assertPayer(order, user);
@@ -118,7 +123,7 @@ export async function payCard(user, { orderId, cardNumber, holder, expMonth, exp
   }
   const payment = await prisma.payment.create({
     data: {
-      orderId, method: 'CARD', amount: order.total, cardType: detectCardType(digits) ?? 'KARTA', cardLast4: last4,
+      orderId, method: 'CARD', amount: order.total, tip, cardType: detectCardType(digits) ?? 'KARTA', cardLast4: last4,
       cardHolder: holder.toUpperCase(), status: 'SUCCESS', receivedById: user.role === 'CUSTOMER' ? null : user.id,
     },
   });

@@ -18,12 +18,12 @@ export async function list(req, res) {
   const [items, total, all] = await Promise.all([
     prisma.payment.findMany({ where, include: paymentInclude, orderBy: { createdAt: 'desc' }, skip: (q.page - 1) * q.limit, take: q.limit }),
     prisma.payment.count({ where }),
-    prisma.payment.groupBy({ by: ['method'], where, _sum: { amount: true }, _count: true }),
+    prisma.payment.groupBy({ by: ['method'], where, _sum: { amount: true, tip: true }, _count: true }),
   ]);
   const sum = (m) => all.find((a) => a.method === m)?._sum.amount ?? 0;
   res.json({
     items, total, page: q.page, pages: Math.max(1, Math.ceil(total / q.limit)),
-    summary: { cash: sum('CASH'), card: sum('CARD'), total: sum('CASH') + sum('CARD'), count: all.reduce((s, a) => s + a._count, 0) },
+    summary: { cash: sum('CASH'), card: sum('CARD'), total: sum('CASH') + sum('CARD'), count: all.reduce((s, a) => s + a._count, 0), tips: all.reduce((s, a) => s + (a._sum.tip ?? 0), 0) },
   });
 }
 

@@ -93,6 +93,8 @@ model Order {
   note             String?
   subtotal         Int
   serviceFee       Int          @default(0)
+  discount         Int          @default(0) // promo discount, so'm
+  promoCode        String?
   total            Int
   targetMinutes    Int
   cancelReason     String?
@@ -138,6 +140,7 @@ model Payment {
   receivedById Int?
   receivedBy   User?    @relation(fields: [receivedById], references: [id])
   isSimulated  Boolean  @default(true)
+  tip          Int      @default(0) // tip for the waiter, not part of amount
   createdAt    DateTime @default(now())
 }
 
@@ -299,4 +302,17 @@ model StockMovement {
   createdAt    DateTime   @default(now())
 
   @@index([ingredientId, createdAt])
+}
+
+model Promo {
+  id          Int       @id @default(autoincrement())
+  code        String    @unique
+  kind        String // PERCENT | FIXED
+  value       Int // PERCENT: 1-50, FIXED: so'm
+  minSubtotal Int       @default(0)
+  maxUses     Int?
+  used        Int       @default(0)
+  validUntil  DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
 }
