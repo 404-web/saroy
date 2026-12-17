@@ -23,6 +23,29 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.resolve(here, '../../client/public');
 const mediaIf = (rel) => (existsSync(path.join(PUBLIC, rel)) ? `/${rel.replace(/\\/g, '/')}` : null);
 
+// Demo promo codes (README, manager panel).
+const DEMO_PROMOS = [
+  { code: 'SAROY10', kind: 'PERCENT', value: 10, minSubtotal: 0 },
+  { code: 'OILA20', kind: 'FIXED', value: 20000, minSubtotal: 150000, maxUses: 100 },
+];
+
+// A database seeded before a feature existed gets that feature's demo data once, without touching
+// real data: promo codes only if there are none, settings rows only if missing.
+async function upgradeExisting() {
+  const added = [];
+  if ((await prisma.promo.count()) === 0) {
+    await prisma.promo.createMany({ data: DEMO_PROMOS });
+    added.push('demo promokodlar');
+  }
+  for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+    if (!(await prisma.setting.findUnique({ where: { key } }))) {
+      await prisma.setting.create({ data: { key, value: String(value) } });
+      added.push(key);
+    }
+  }
+  return added;
+}
+
 async function wipe() {
   if (config.isPostgres) {
     // Postgres: one statement, ids restart from 1 so demo links stay stable.
@@ -67,13 +90,7 @@ export async function runSeed({ quiet = false } = {}) {
   });
   clearSettingsCache();
 
-  // Demo promo codes (shown on the home page and in the manager panel).
-  await prisma.promo.createMany({
-    data: [
-      { code: 'SAROY10', kind: 'PERCENT', value: 10, minSubtotal: 0 },
-      { code: 'OILA20', kind: 'FIXED', value: 20000, minSubtotal: 150000, maxUses: 100 },
-    ],
-  });
+  await prisma.promo.createMany({ data: DEMO_PROMOS });
 
   // ---- users ----
   const hashCache = new Map();
@@ -407,6 +424,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const users = ifEmpty ? await prisma.user.count() : 0;
   if (ifEmpty && users > 0) {
     console.log(`Saroy: baza bo'sh emas (${users} foydalanuvchi) — seed o'tkazib yuborildi`);
+    const added = await upgradeExisting();
+    if (added.length) console.log(`Saroy: yangi funksiyalar uchun qo'shildi: ${added.join(', ')}`);
     await prisma.$disconnect();
     process.exit(0);
   }
